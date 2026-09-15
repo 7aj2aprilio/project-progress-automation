@@ -29,6 +29,69 @@
                 </div>
             </div>
             <div class="flex gap-2">
+                {{-- Export Profitability PDF Button --}}
+                <div x-data="{ showModal: false }" class="relative">
+                    <button @click="showModal = true"
+                            class="inline-flex items-center px-4 py-2 bg-emerald-600 border border-transparent rounded-lg font-semibold text-xs text-white uppercase tracking-widest hover:bg-emerald-700 transition ease-in-out duration-150 shadow-sm">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mr-1.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                        Export Profitability
+                    </button>
+
+                    {{-- Signature Modal --}}
+                    <div x-show="showModal" x-cloak
+                         class="fixed inset-0 z-50 flex items-center justify-center bg-black/50"
+                         @click.self="showModal = false">
+                        <div class="bg-white rounded-xl shadow-2xl w-full max-w-lg mx-4 p-6" @click.stop>
+                            <h3 class="text-lg font-bold text-slate-800 mb-1">Export Profitability PDF</h3>
+                            <p class="text-sm text-slate-500 mb-4">Isi nama & jabatan penandatangan untuk PDF.</p>
+
+                            <form action="{{ route('projects.export-profitability', $project) }}" method="GET" target="_blank" @submit="showModal = false"
+                                  x-data="{
+                                      sig1_name: '{{ \App\Models\GlobalSetting::getValue('signatory_1_name', '') }}',
+                                      sig1_title: '{{ \App\Models\GlobalSetting::getValue('signatory_1_title', 'Mgr Product & Solution') }}',
+                                      sig2_name: '{{ \App\Models\GlobalSetting::getValue('signatory_2_name', '') }}',
+                                      sig2_title: '{{ \App\Models\GlobalSetting::getValue('signatory_2_title', 'Mgr Planning & Delivery') }}',
+                                      sig3_name: '{{ \App\Models\GlobalSetting::getValue('signatory_3_name', '') }}',
+                                      sig3_title: '{{ \App\Models\GlobalSetting::getValue('signatory_3_title', 'Mgr Marketing Sales & Solution') }}',
+                                  }">
+                                <div class="space-y-3">
+                                    @foreach([1, 2, 3] as $i)
+                                        <div class="bg-slate-50 rounded-lg p-3 border border-slate-200">
+                                            <span class="text-xs font-semibold text-slate-500 uppercase">Penandatangan {{ $i }}</span>
+                                            <div class="grid grid-cols-2 gap-2 mt-1.5">
+                                                <div>
+                                                    <label class="block text-xs text-slate-600 mb-0.5">Nama</label>
+                                                    <input type="text" name="sig{{ $i }}_name" x-model="sig{{ $i }}_name"
+                                                           class="w-full text-sm rounded-md border-slate-300 shadow-sm focus:border-emerald-500 focus:ring-emerald-500"
+                                                           placeholder="Nama...">
+                                                </div>
+                                                <div>
+                                                    <label class="block text-xs text-slate-600 mb-0.5">Jabatan</label>
+                                                    <input type="text" name="sig{{ $i }}_title" x-model="sig{{ $i }}_title"
+                                                           class="w-full text-sm rounded-md border-slate-300 shadow-sm focus:border-emerald-500 focus:ring-emerald-500"
+                                                           placeholder="Jabatan...">
+                                                </div>
+                                            </div>
+                                        </div>
+                                    @endforeach
+                                </div>
+
+                                <div class="flex justify-end gap-2 mt-4">
+                                    <button type="button" @click="showModal = false"
+                                            class="px-4 py-2 text-sm font-medium text-slate-700 bg-slate-100 rounded-lg hover:bg-slate-200 transition">
+                                        Batal
+                                    </button>
+                                    <button type="submit"
+                                            class="px-4 py-2 text-sm font-semibold text-white bg-emerald-600 rounded-lg hover:bg-emerald-700 transition shadow-sm">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="inline mr-1"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                                        Download PDF
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
                 @if(auth()->user()?->canEdit())
                     <a href="{{ route('projects.edit', $project) }}"
                        class="inline-flex items-center px-4 py-2 bg-amber-500 border border-transparent rounded-lg font-semibold text-xs text-white uppercase tracking-widest hover:bg-amber-600 transition ease-in-out duration-150 shadow-sm">

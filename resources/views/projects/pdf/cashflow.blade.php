@@ -5,430 +5,505 @@
     <title>Cashflow Project - {{ $project->name }}</title>
     <style>
         @page {
-            margin: 15px 20px;
+            margin: 12px 10px;
         }
         body {
             font-family: Arial, Helvetica, sans-serif;
-            font-size: 8.5px;
-            color: #1e293b;
+            font-size: 7px;
+            color: #000;
             margin: 0;
             padding: 0;
+            line-height: 1.2;
         }
-        .header {
-            text-align: center;
-            margin-bottom: 12px;
-        }
-        .header h1 {
-            margin: 0;
-            font-size: 16px;
-            color: #0f172a;
-        }
-        .header h3 {
-            margin: 3px 0 0 0;
-            font-size: 11px;
-            color: #475569;
-            font-weight: normal;
-        }
-        .section-title {
+
+        /* Header */
+        .header-title {
+            font-size: 10px;
             font-weight: bold;
-            font-size: 10.5px;
-            background-color: #0f172a;
-            color: white;
-            padding: 4px 8px;
-            margin-top: 10px;
+            text-transform: uppercase;
+            margin-bottom: 2px;
+        }
+        .header-sub {
+            font-size: 7.5px;
+            color: #333;
             margin-bottom: 6px;
-            border-radius: 3px;
         }
-        
-        /* Kesimpulan Table */
-        .summary-table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-bottom: 15px;
-            font-size: 9px;
-        }
-        .summary-table th, .summary-table td {
-            border: 1px solid #cbd5e1;
-            padding: 3.5px 7px;
-            text-align: left;
-        }
-        .summary-table th {
-            background-color: #f1f5f9;
-            font-weight: bold;
-            text-align: center;
-        }
-        .summary-table .text-right { text-align: right; }
-        .summary-table .text-center { text-align: center; }
-        .summary-table .font-bold { font-weight: bold; }
-        .summary-table .bg-blue { background-color: #dbeafe; }
-        .summary-table .bg-green { background-color: #d1fae5; }
-        .summary-table .bg-red { background-color: #fee2e2; color: #991b1b; }
-        .summary-table .bg-dark { background-color: #0f172a; color: white; }
-        
-        /* Cashflow Table */
+
+        /* Main table */
         .cf-table {
             width: 100%;
             border-collapse: collapse;
-            font-size: 7.5px;
+            font-size: 6.5px;
         }
-        .cf-table th, .cf-table td {
-            border: 1px solid #cbd5e1;
-            padding: 2.5px 3.5px;
-            line-height: 1.15;
+        .cf-table th,
+        .cf-table td {
+            border: 1px solid #000;
+            padding: 1.5px 3px;
+            vertical-align: middle;
+            line-height: 1.2;
         }
         .cf-table thead th {
-            background-color: #0f172a;
-            color: #ffffff;
-            text-align: center;
+            background-color: #d9d9d9;
             font-weight: bold;
-            font-size: 8px;
+            text-align: center;
+            font-size: 7px;
+            padding: 3px 2px;
         }
-        .cf-table thead th.th-total {
-            background-color: #1e293b;
+        .cf-table thead th.col-label {
+            text-align: left;
+            background-color: #d9d9d9;
         }
-        .cf-table .text-right { text-align: right; }
-        .cf-table .text-center { text-align: center; }
-        .cf-table .font-bold { font-weight: bold; }
-        .cf-table .font-black { font-weight: 900; }
-        
-        /* Row background highlights */
-        .cf-table .bg-top-header { background-color: #991b1b; color: #ffffff; font-weight: bold; text-transform: uppercase; }
-        .cf-table .bg-yellow-light { background-color: #fefce8; }
-        .cf-table .bg-yellow-dark { background-color: #fef08a; }
-        .cf-table .bg-cashin { background-color: #e2e8f0; font-weight: bold; }
-        .cf-table .bg-beban-header { background-color: #f1f5f9; font-weight: bold; text-transform: uppercase; color: #1e293b; }
-        .cf-table .bg-gross-margin { background-color: #1e293b; color: #ffffff; font-weight: bold; }
-        .cf-table .bg-ppn-header { background-color: #f1f5f9; font-weight: bold; color: #334155; }
-        .cf-table .bg-kredit-ppn { background-color: #f3e8ff; color: #581c87; font-weight: bold; }
-        .cf-table .bg-gross-pph { background-color: #d1fae5; color: #064e3b; font-weight: bold; }
-        .cf-table .bg-cash-margin { background-color: #e0e7ff; color: #1e1b4b; font-weight: bold; }
-        .cf-table .bg-cf-kumulatif { background-color: #0f172a; color: #ffffff; font-weight: bold; }
-        .cf-table .text-kumulatif-pos { color: #34d399; font-weight: bold; }
-        .cf-table .text-kumulatif-neg { color: #f87171; font-weight: bold; }
-        .cf-table .pl-3 { padding-left: 10px; }
-        
+
+        /* Row label column */
+        .cf-table td.row-label {
+            white-space: nowrap;
+            text-align: left;
+            font-size: 6.5px;
+            padding-left: 4px;
+        }
+        .cf-table td.row-label.indent {
+            padding-left: 12px;
+        }
+
+        /* Section header rows */
+        .cf-table tr.section-header td {
+            background-color: #f2dcdb;
+            font-weight: bold;
+            text-transform: uppercase;
+            font-size: 6.5px;
+        }
+        .cf-table tr.section-sub td {
+            background-color: #e8e8e8;
+            font-weight: bold;
+            font-size: 6.5px;
+        }
+
+        /* Highlighted rows */
+        .cf-table tr.row-cashin td {
+            background-color: #e2e8f0;
+            font-weight: bold;
+        }
+        .cf-table tr.row-cashout td {
+            background-color: #e2e8f0;
+            font-weight: bold;
+        }
+        .cf-table tr.row-gross td {
+            background-color: #fef08a;
+            font-weight: bold;
+        }
+        .cf-table tr.row-gross-pph td {
+            background-color: #fef08a;
+            font-weight: bold;
+        }
+        .cf-table tr.row-cash-margin td {
+            background-color: #fef08a;
+            font-weight: bold;
+        }
+        .cf-table tr.row-cf-kumulatif td {
+            background-color: #fef08a;
+            font-weight: bold;
+        }
+
+        /* Yellow input cells */
+        .cf-table td.input-cell {
+            background-color: #fff2cc;
+        }
+
+        /* Number formatting */
+        .text-right {
+            text-align: right;
+        }
+        .text-center {
+            text-align: center;
+        }
+        .font-bold {
+            font-weight: bold;
+        }
+
+        /* Negative values */
+        .negative {
+            color: #cc0000;
+        }
+        .negative-bracket {
+            color: #cc0000;
+        }
+
+        /* Loan schedule section */
+        .loan-section {
+            margin-top: 8px;
+        }
+        .loan-table {
+            border-collapse: collapse;
+            font-size: 6.5px;
+            float: right;
+        }
+        .loan-table th,
+        .loan-table td {
+            border: 1px solid #000;
+            padding: 1.5px 3px;
+        }
+        .loan-table th {
+            background-color: #d9d9d9;
+            font-weight: bold;
+            text-align: center;
+        }
+
         .page-break {
             page-break-after: always;
+        }
+
+        .clearfix::after {
+            content: "";
+            display: table;
+            clear: both;
         }
     </style>
 </head>
 <body>
 
-    <div class="header">
-        <h1>Cashflow Project: {{ $project->name }}</h1>
-        <h3>{{ $project->information->nama_pelanggan ?? '-' }} | Kategori: {{ $project->information->kategori_project ?? '-' }} | Lokasi: {{ $project->information->lokasi_project ?? '-' }}</h3>
-    </div>
+@php
+    $info = $project->information;
+    $cashflows = $project->cashflows;
+    $totalMonths = $cashflows->count();
 
-    <div class="section-title">KESIMPULAN ANALISIS KELAYAKAN PROJECT</div>
-    <table class="summary-table">
-        <tbody>
-            <tr>
-                <td class="font-bold" style="width: 35%;">REVENUE</td>
-                <td style="width: 15%;"></td>
-                <td class="text-right font-bold" style="width: 50%;">Rp {{ number_format($project->total_revenue, 0, ',', '.') }}</td>
-            </tr>
-            <tr>
-                <td class="font-bold">TOTAL BEBAN / CASH OUT</td>
-                <td></td>
-                <td class="text-right font-bold">Rp {{ number_format($project->total_cost, 0, ',', '.') }}</td>
-            </tr>
-            <tr class="bg-blue font-bold">
-                <td>GROSS MARGIN / EBIT</td>
-                <td class="text-center">{{ number_format($project->gross_margin_percentage, 2, ',', '.') }}%</td>
-                <td class="text-right">Rp {{ number_format($project->gross_margin, 0, ',', '.') }}</td>
-            </tr>
-            <tr>
-                <td>Pengurangan PPh 23</td>
-                <td></td>
-                <td class="text-right">Rp {{ number_format($project->total_pph, 0, ',', '.') }}</td>
-            </tr>
-            <tr class="bg-green font-bold">
-                <td>GROSS MARGIN + PPH</td>
-                <td class="text-center">{{ number_format($project->gross_margin_pph_percentage, 2, ',', '.') }}%</td>
-                <td class="text-right">Rp {{ number_format($project->gross_margin_pph, 0, ',', '.') }}</td>
-            </tr>
-            <tr>
-                <td>Biaya Provisi</td>
-                <td></td>
-                <td class="text-right">Rp {{ number_format($project->provisi, 0, ',', '.') }}</td>
-            </tr>
-            <tr>
-                <td>Beban Bunga Pinjaman</td>
-                <td></td>
-                <td class="text-right">Rp {{ number_format($project->bunga_pinjaman, 0, ',', '.') }}</td>
-            </tr>
-            <tr class="bg-blue font-bold">
-                <td>NET INCOME</td>
-                <td class="text-center">{{ number_format($project->net_income_percentage, 2, ',', '.') }}%</td>
-                <td class="text-right">Rp {{ number_format($project->net_income, 0, ',', '.') }}</td>
-            </tr>
-            <tr>
-                <td>Kredit PPN</td>
-                <td></td>
-                <td class="text-right">Rp {{ number_format($project->kredit_ppn, 0, ',', '.') }}</td>
-            </tr>
-            <tr class="bg-blue font-bold">
-                <td>NET CASH FLOW</td>
-                <td class="text-center">{{ $project->net_cash_flow > 0 ? 'Cashflow Positif' : 'Cashflow Negatif' }}</td>
-                <td class="text-right">Rp {{ number_format($project->net_cash_flow, 0, ',', '.') }}</td>
-            </tr>
-            <tr>
-                <td>CF Kumulatif Negatif Selama Kontrak</td>
-                <td class="text-center">{{ $project->has_cf_negatif ? 1 : 0 }}</td>
-                <td class="text-center font-bold {{ $project->has_cf_negatif ? 'bg-red' : 'bg-green' }}">
-                    {{ $project->has_cf_negatif ? '⚠️ Terdapat CF Negatif' : '✅ All CF Positif' }}
+    // Format helper: show number without Rp prefix, with thousand separator
+    // Negative values shown in parentheses
+    $fmt = function($v) {
+        $v = $v ?? 0;
+        if (abs($v) < 0.5) return '-';
+        if ($v < 0) return '(' . number_format(abs($v), 0, ',', '.') . ')';
+        return number_format($v, 0, ',', '.');
+    };
+
+    // Percentage format
+    $fmtPct = function($v) {
+        if (abs($v) < 0.001) return '';
+        return number_format($v, 1, '.', '') . '%';
+    };
+
+    // Compute totals
+    $totalCashIn = $cashflows->sum('cash_in');
+    $totalCashOut = $cashflows->sum('cash_out');
+    $totalJasaKonstruksi = $cashflows->sum('jasa_konstruksi');
+    $totalManagementFee = $cashflows->sum('management_fee');
+    $totalBiayaMitra = $cashflows->sum('biaya_mitra');
+    $totalFeeJaminan = $cashflows->sum('fee_jaminan');
+    $totalAdminJaminan = $cashflows->sum('admin_jaminan');
+    $totalCar = $cashflows->sum('car');
+    $totalIuranJasa = $cashflows->sum('iuran_jasa');
+    $totalBiayaPengawasan = $cashflows->sum('biaya_pengawasan');
+    $totalBopProject = $cashflows->sum('bop_project');
+    $totalGrossMargin = $cashflows->sum('gross_margin');
+    $totalPph = $cashflows->sum('pph');
+    $totalPpnKeluaran = $cashflows->sum('ppn_keluaran');
+    $totalPpnMasukan = $cashflows->sum('ppn_masukan');
+    $totalKreditPpn = $cashflows->sum('kredit_ppn');
+    $totalGrossMarginPph = $totalGrossMargin - $totalPph;
+    $totalPenarikan = $cashflows->sum('penarikan_pinjaman');
+    $totalPembayaran = $cashflows->sum('pembayaran_pokok');
+    $totalProvisi = $cashflows->sum('biaya_provisi');
+    $totalBebanBunga = $cashflows->sum('beban_bunga');
+    $totalCashMargin = $cashflows->sum('cash_margin');
+
+    // Percentage computations
+    $maxProgress = $cashflows->max('pct_progress');
+    $totalTopPelanggan = $cashflows->sum('pct_top_pelanggan');
+    $totalTopMitra = $cashflows->sum('pct_top_mitra');
+@endphp
+
+<div class="header-title">CASHFLOW PROJECT</div>
+<div class="header-sub">{{ $project->name }} — {{ $info->nama_pelanggan ?? '' }}</div>
+
+@if($totalMonths > 0)
+<table class="cf-table">
+    <thead>
+        <tr>
+            <th class="col-label" style="width: 140px; min-width: 140px;">Jangka Waktu</th>
+            <th style="width: 70px; min-width: 70px;">Total</th>
+            @foreach($cashflows as $cf)
+                <th>
+                    {{ $cf->month_index }}<br>
+                    <span style="font-weight: normal; font-size: 5.5px;">
+                        {{ $cf->month_date ? \Carbon\Carbon::parse($cf->month_date)->format('d/m/y') : '' }}
+                    </span>
+                </th>
+            @endforeach
+        </tr>
+    </thead>
+    <tbody>
+        {{-- TOP (progress) header --}}
+        <tr class="section-header">
+            <td class="row-label" colspan="{{ $totalMonths + 2 }}">TOP (progress)</td>
+        </tr>
+
+        {{-- % Progress Pekerjaan --}}
+        <tr>
+            <td class="row-label">% PROGRESS PEKERJAAN</td>
+            <td class="text-right font-bold">{{ $fmtPct($maxProgress) }}</td>
+            @foreach($cashflows as $cf)
+                <td class="text-center">{{ $fmtPct($cf->pct_progress) }}</td>
+            @endforeach
+        </tr>
+
+        {{-- % TOP Pelanggan --}}
+        <tr>
+            <td class="row-label">% TERM OF PAYMENT PELANGGAN</td>
+            <td class="text-right font-bold input-cell">{{ $fmtPct($totalTopPelanggan) }}</td>
+            @foreach($cashflows as $cf)
+                <td class="text-center input-cell">{{ $fmtPct($cf->pct_top_pelanggan) }}</td>
+            @endforeach
+        </tr>
+
+        {{-- % TOP Mitra --}}
+        <tr>
+            <td class="row-label">% TERM OF PAYMENT KEPADA MITRA</td>
+            <td class="text-right font-bold input-cell">{{ $fmtPct($totalTopMitra) }}</td>
+            @foreach($cashflows as $cf)
+                <td class="text-center input-cell">{{ $fmtPct($cf->pct_top_mitra) }}</td>
+            @endforeach
+        </tr>
+
+        {{-- REVENUE STREAM / CASH IN --}}
+        <tr class="row-cashin">
+            <td class="row-label font-bold">REVENUE STREAM / CASH IN</td>
+            <td class="text-right font-bold">{{ $fmt($totalCashIn) }}</td>
+            @foreach($cashflows as $cf)
+                <td class="text-right font-bold">{{ $fmt($cf->cash_in) }}</td>
+            @endforeach
+        </tr>
+        <tr>
+            <td class="row-label indent">Jasa pelaksanaan konstruksi</td>
+            <td class="text-right">{{ $fmt($totalJasaKonstruksi) }}</td>
+            @foreach($cashflows as $cf)
+                <td class="text-right">{{ $fmt($cf->jasa_konstruksi) }}</td>
+            @endforeach
+        </tr>
+        <tr>
+            <td class="row-label indent">Management Fee GSD</td>
+            <td class="text-right">{{ $fmt($totalManagementFee) }}</td>
+            @foreach($cashflows as $cf)
+                <td class="text-right">{{ $fmt($cf->management_fee) }}</td>
+            @endforeach
+        </tr>
+
+        {{-- COST STRUCTURE / CASH OUT --}}
+        <tr class="row-cashout">
+            <td class="row-label font-bold">COST STRUCTURE / CASH OUT</td>
+            <td class="text-right font-bold">{{ $fmt($totalCashOut) }}</td>
+            @foreach($cashflows as $cf)
+                <td class="text-right font-bold">{{ $fmt($cf->cash_out) }}</td>
+            @endforeach
+        </tr>
+        <tr>
+            <td class="row-label indent">Biaya Mitra Pelaksana (Exclude PPN)</td>
+            <td class="text-right">{{ $fmt($totalBiayaMitra) }}</td>
+            @foreach($cashflows as $cf)
+                <td class="text-right">{{ $fmt($cf->biaya_mitra) }}</td>
+            @endforeach
+        </tr>
+
+        {{-- BEBAN LAINNYA --}}
+        <tr class="section-sub">
+            <td class="row-label" colspan="{{ $totalMonths + 2 }}">BEBAN LAINNYA</td>
+        </tr>
+        <tr>
+            <td class="row-label indent">Fee Fasilitas Jaminan</td>
+            <td class="text-right">{{ $fmt($totalFeeJaminan) }}</td>
+            @foreach($cashflows as $cf)
+                <td class="text-right">{{ $fmt($cf->fee_jaminan) }}</td>
+            @endforeach
+        </tr>
+        <tr>
+            <td class="row-label indent">Admin Fasilitas Jaminan (asuransi)</td>
+            <td class="text-right">{{ $fmt($totalAdminJaminan) }}</td>
+            @foreach($cashflows as $cf)
+                <td class="text-right">{{ $fmt($cf->admin_jaminan) }}</td>
+            @endforeach
+        </tr>
+        <tr>
+            <td class="row-label indent">Construction Assurance Risk ( CAR)</td>
+            <td class="text-right">{{ $fmt($totalCar) }}</td>
+            @foreach($cashflows as $cf)
+                <td class="text-right">{{ $fmt($cf->car) }}</td>
+            @endforeach
+        </tr>
+        <tr>
+            <td class="row-label indent">Iuran Jasa Konstruksi</td>
+            <td class="text-right">{{ $fmt($totalIuranJasa) }}</td>
+            @foreach($cashflows as $cf)
+                <td class="text-right">{{ $fmt($cf->iuran_jasa) }}</td>
+            @endforeach
+        </tr>
+        <tr>
+            <td class="row-label indent">Biaya Pengawasan</td>
+            <td class="text-right">{{ $fmt($totalBiayaPengawasan) }}</td>
+            @foreach($cashflows as $cf)
+                <td class="text-right">{{ $fmt($cf->biaya_pengawasan) }}</td>
+            @endforeach
+        </tr>
+        <tr>
+            <td class="row-label indent">BOP Project</td>
+            <td class="text-right">{{ $fmt($totalBopProject) }}</td>
+            @foreach($cashflows as $cf)
+                <td class="text-right">{{ $fmt($cf->bop_project) }}</td>
+            @endforeach
+        </tr>
+
+        {{-- GROSS MARGIN / EBIT --}}
+        <tr class="row-gross">
+            <td class="row-label font-bold">GROSS MARGIN / EBIT</td>
+            <td class="text-right font-bold">{{ $fmt($totalGrossMargin) }}</td>
+            @foreach($cashflows as $cf)
+                <td class="text-right font-bold">{{ $fmt($cf->gross_margin) }}</td>
+            @endforeach
+        </tr>
+
+        {{-- PPH --}}
+        <tr>
+            <td class="row-label indent">Pengurangan pph 23</td>
+            <td class="text-right">{{ $fmt($totalPph) }}</td>
+            @foreach($cashflows as $cf)
+                <td class="text-right">{{ $fmt($cf->pph) }}</td>
+            @endforeach
+        </tr>
+
+        {{-- PPN --}}
+        <tr class="section-sub">
+            <td class="row-label" colspan="{{ $totalMonths + 2 }}">PPn yang harus dibayarkan</td>
+        </tr>
+        <tr>
+            <td class="row-label indent">PPn Keluaran</td>
+            <td class="text-right">{{ $fmt($totalPpnKeluaran) }}</td>
+            @foreach($cashflows as $cf)
+                <td class="text-right">{{ $fmt($cf->ppn_keluaran) }}</td>
+            @endforeach
+        </tr>
+        <tr>
+            <td class="row-label indent">PPn Masukan</td>
+            <td class="text-right">{{ $fmt($totalPpnMasukan) }}</td>
+            @foreach($cashflows as $cf)
+                <td class="text-right">{{ $fmt($cf->ppn_masukan) }}</td>
+            @endforeach
+        </tr>
+        <tr>
+            <td class="row-label indent font-bold">Kredit PPn</td>
+            <td class="text-right font-bold">{{ $fmt($totalKreditPpn) }}</td>
+            @foreach($cashflows as $cf)
+                <td class="text-right font-bold">{{ $fmt($cf->kredit_ppn) }}</td>
+            @endforeach
+        </tr>
+
+        {{-- GROSS MARGIN + PPH --}}
+        <tr class="row-gross-pph">
+            <td class="row-label font-bold">GROSS MARGIN + PPH</td>
+            <td class="text-right font-bold">{{ $fmt($totalGrossMarginPph) }}</td>
+            @foreach($cashflows as $cf)
+                <td class="text-right font-bold">{{ $fmt($cf->gross_margin - $cf->pph) }}</td>
+            @endforeach
+        </tr>
+
+        {{-- Empty row separator --}}
+        <tr>
+            <td colspan="{{ $totalMonths + 2 }}" style="border-left: none; border-right: none; padding: 1px; height: 3px;"></td>
+        </tr>
+
+        {{-- PINJAMAN SECTION --}}
+        <tr>
+            <td class="row-label indent">Penarikan pinjaman</td>
+            <td class="text-right">{{ $fmt($totalPenarikan) }}</td>
+            @foreach($cashflows as $cf)
+                <td class="text-right">{{ $fmt($cf->penarikan_pinjaman) }}</td>
+            @endforeach
+        </tr>
+        <tr>
+            <td class="row-label indent">Pembayaran Pokok</td>
+            <td class="text-right">{{ $fmt($totalPembayaran) }}</td>
+            @foreach($cashflows as $cf)
+                <td class="text-right">{{ $fmt($cf->pembayaran_pokok) }}</td>
+            @endforeach
+        </tr>
+        <tr>
+            <td class="row-label indent">Biaya Provisi</td>
+            <td class="text-right">{{ $fmt($totalProvisi) }}</td>
+            @foreach($cashflows as $cf)
+                <td class="text-right">{{ $fmt($cf->biaya_provisi) }}</td>
+            @endforeach
+        </tr>
+        <tr>
+            <td class="row-label indent">Beban Bunga</td>
+            <td class="text-right">{{ $fmt($totalBebanBunga) }}</td>
+            @foreach($cashflows as $cf)
+                <td class="text-right">{{ $fmt($cf->beban_bunga) }}</td>
+            @endforeach
+        </tr>
+
+        {{-- CASH MARGIN --}}
+        <tr class="row-cash-margin">
+            <td class="row-label font-bold">CASH MARGIN</td>
+            <td class="text-right font-bold">{{ $fmt($totalCashMargin) }}</td>
+            @foreach($cashflows as $cf)
+                <td class="text-right font-bold">{{ $fmt($cf->cash_margin) }}</td>
+            @endforeach
+        </tr>
+
+        {{-- CASHFLOW KUMULATIF --}}
+        <tr class="row-cf-kumulatif">
+            <td class="row-label font-bold">CASHFLOW</td>
+            <td class="text-right font-bold">{{ $fmt($cashflows->last()->cash_flow_kumulatif ?? 0) }}</td>
+            @foreach($cashflows as $cf)
+                <td class="text-right font-bold {{ $cf->cash_flow_kumulatif < 0 ? 'negative' : '' }}">
+                    {{ $fmt($cf->cash_flow_kumulatif) }}
                 </td>
-            </tr>
-            <tr class="{{ $project->kelayakan === 'Layak' ? 'bg-green' : 'bg-red' }} font-bold">
-                <td class="text-center">KESIMPULAN KELAYAKAN</td>
-                <td class="text-center" colspan="2">
-                    {{ $project->kesimpulan_kelayakan_detail }}
-                </td>
-            </tr>
-            <tr>
-                <td class="font-bold">REVENUE INCL PPN</td>
-                <td class="text-center font-bold">11/12 × {{ \App\Models\GlobalSetting::getValue('ppn_rate', 12) }}%</td>
-                <td class="text-right font-bold">Rp {{ number_format($project->revenue_incl_ppn, 0, ',', '.') }}</td>
-            </tr>
-        </tbody>
-    </table>
+            @endforeach
+        </tr>
+    </tbody>
+</table>
 
-    <div class="page-break"></div>
-
-    <div class="section-title">TABEL CASHFLOW PROJECT BULANAN</div>
-    
-    @if(count($project->cashflows) > 0)
-    <table class="cf-table">
+{{-- Loan Schedule Summary (CS Pokok/Bunga per period) --}}
+@php
+    $hasLoanData = $cashflows->sum('pembayaran_pokok') > 0 || $cashflows->sum('beban_bunga') > 0;
+@endphp
+@if($hasLoanData)
+<div class="loan-section clearfix" style="margin-top: 10px;">
+    <table class="loan-table" style="width: 100%;">
         <thead>
             <tr>
-                <th style="width: 170px; text-align: left;">Jangka Waktu (Bulan)</th>
-                <th class="th-total" style="width: 85px; text-align: right;">Total</th>
-                @foreach($project->cashflows as $cf)
-                    <th>
-                        Bulan {{ $cf->month_index }}<br>
-                        <span style="font-size: 6.5px; font-weight: normal; color: #94a3b8;">
-                            {{ $cf->month_date ? \Carbon\Carbon::parse($cf->month_date)->format('M Y') : '-' }}
-                        </span>
-                    </th>
+                <th style="width: 100px;"></th>
+                @foreach($cashflows as $cf)
+                    @if($cf->pembayaran_pokok > 0 || $cf->beban_bunga > 0)
+                        <th>CS {{ $cf->month_index }}</th>
+                    @endif
                 @endforeach
+                <th>TOTAL</th>
             </tr>
         </thead>
         <tbody>
-            {{-- SECTION 1: TOP (progress) --}}
-            <tr class="bg-top-header">
-                <td colspan="{{ count($project->cashflows) + 2 }}">TOP (progress)</td>
+            <tr>
+                <td class="font-bold">Pokok</td>
+                @foreach($cashflows as $cf)
+                    @if($cf->pembayaran_pokok > 0 || $cf->beban_bunga > 0)
+                        <td class="text-right">{{ $fmt($cf->pembayaran_pokok) }}</td>
+                    @endif
+                @endforeach
+                <td class="text-right font-bold">{{ $fmt($totalPembayaran) }}</td>
             </tr>
             <tr>
-                <td>% PROGRESS PEKERJAAN</td>
-                <td class="text-right font-bold">{{ number_format($project->cashflows->max('pct_progress'), 1, '.', '') }}%</td>
-                @foreach($project->cashflows as $cf)
-                    <td class="text-center">{{ number_format($cf->pct_progress, 1, '.', '') }}%</td>
+                <td class="font-bold">Bunga</td>
+                @foreach($cashflows as $cf)
+                    @if($cf->pembayaran_pokok > 0 || $cf->beban_bunga > 0)
+                        <td class="text-right">{{ $fmt($cf->beban_bunga) }}</td>
+                    @endif
                 @endforeach
-            </tr>
-            <tr class="bg-yellow-light">
-                <td class="font-bold">% TERM OF PAYMENT PELANGGAN</td>
-                <td class="text-right font-bold bg-yellow-dark">{{ number_format($project->cashflows->sum('pct_top_pelanggan'), 1, '.', '') }}%</td>
-                @foreach($project->cashflows as $cf)
-                    <td class="text-center font-bold">{{ number_format($cf->pct_top_pelanggan, 1, '.', '') }}%</td>
-                @endforeach
-            </tr>
-            <tr class="bg-yellow-light">
-                <td class="font-bold">% TERM OF PAYMENT KEPADA MITRA</td>
-                <td class="text-right font-bold bg-yellow-dark">{{ number_format($project->cashflows->sum('pct_top_mitra'), 1, '.', '') }}%</td>
-                @foreach($project->cashflows as $cf)
-                    <td class="text-center font-bold">{{ number_format($cf->pct_top_mitra, 1, '.', '') }}%</td>
-                @endforeach
-            </tr>
-
-            {{-- SECTION 2: REVENUE STREAM / CASH IN --}}
-            <tr class="bg-cashin">
-                <td>REVENUE STREAM / CASH IN</td>
-                <td class="text-right font-black">Rp {{ number_format($project->cashflows->sum('cash_in'), 0, ',', '.') }}</td>
-                @foreach($project->cashflows as $cf)
-                    <td class="text-right font-bold">Rp {{ number_format($cf->cash_in, 0, ',', '.') }}</td>
-                @endforeach
-            </tr>
-            <tr>
-                <td class="pl-3">Jasa Pelaksanaan konstruksi</td>
-                <td class="text-right font-bold">Rp {{ number_format($project->cashflows->sum('jasa_konstruksi'), 0, ',', '.') }}</td>
-                @foreach($project->cashflows as $cf)
-                    <td class="text-right">Rp {{ number_format($cf->jasa_konstruksi, 0, ',', '.') }}</td>
-                @endforeach
-            </tr>
-            <tr>
-                <td class="pl-3">Management Fee GSD</td>
-                <td class="text-right font-bold">Rp {{ number_format($project->cashflows->sum('management_fee'), 0, ',', '.') }}</td>
-                @foreach($project->cashflows as $cf)
-                    <td class="text-right">Rp {{ number_format($cf->management_fee, 0, ',', '.') }}</td>
-                @endforeach
-            </tr>
-
-            {{-- SECTION 3: COST STRUCTURE / CASH OUT --}}
-            <tr class="bg-cashin">
-                <td>COST STRUCTURE / CASH OUT</td>
-                <td class="text-right font-black">Rp {{ number_format($project->cashflows->sum('cash_out'), 0, ',', '.') }}</td>
-                @foreach($project->cashflows as $cf)
-                    <td class="text-right font-bold">Rp {{ number_format($cf->cash_out, 0, ',', '.') }}</td>
-                @endforeach
-            </tr>
-            <tr>
-                <td class="pl-3">Biaya Mitra Pelaksana (Exclude PPN)</td>
-                <td class="text-right font-bold">Rp {{ number_format($project->cashflows->sum('biaya_mitra'), 0, ',', '.') }}</td>
-                @foreach($project->cashflows as $cf)
-                    <td class="text-right">Rp {{ number_format($cf->biaya_mitra, 0, ',', '.') }}</td>
-                @endforeach
-            </tr>
-
-            {{-- SECTION 4: BEBAN LAINNYA --}}
-            <tr class="bg-beban-header">
-                <td colspan="{{ count($project->cashflows) + 2 }}">BEBAN LAINNYA</td>
-            </tr>
-            <tr>
-                <td class="pl-3">Fee Fasilitas Jaminan</td>
-                <td class="text-right font-bold">Rp {{ number_format($project->cashflows->sum('fee_jaminan'), 0, ',', '.') }}</td>
-                @foreach($project->cashflows as $cf)
-                    <td class="text-right">Rp {{ number_format($cf->fee_jaminan, 0, ',', '.') }}</td>
-                @endforeach
-            </tr>
-            <tr>
-                <td class="pl-3">Admin Fasilitas Jaminan</td>
-                <td class="text-right font-bold">Rp {{ number_format($project->cashflows->sum('admin_jaminan'), 0, ',', '.') }}</td>
-                @foreach($project->cashflows as $cf)
-                    <td class="text-right">Rp {{ number_format($cf->admin_jaminan, 0, ',', '.') }}</td>
-                @endforeach
-            </tr>
-            <tr>
-                <td class="pl-3">Construction Assurance Risk ( CAR)</td>
-                <td class="text-right font-bold">Rp {{ number_format($project->cashflows->sum('car'), 0, ',', '.') }}</td>
-                @foreach($project->cashflows as $cf)
-                    <td class="text-right">Rp {{ number_format($cf->car, 0, ',', '.') }}</td>
-                @endforeach
-            </tr>
-            <tr>
-                <td class="pl-3">Iuran Jasa Konstruksi</td>
-                <td class="text-right font-bold">Rp {{ number_format($project->cashflows->sum('iuran_jasa'), 0, ',', '.') }}</td>
-                @foreach($project->cashflows as $cf)
-                    <td class="text-right">Rp {{ number_format($cf->iuran_jasa, 0, ',', '.') }}</td>
-                @endforeach
-            </tr>
-            <tr>
-                <td class="pl-3">Biaya Pengawasan</td>
-                <td class="text-right font-bold">Rp {{ number_format($project->cashflows->sum('biaya_pengawasan'), 0, ',', '.') }}</td>
-                @foreach($project->cashflows as $cf)
-                    <td class="text-right">Rp {{ number_format($cf->biaya_pengawasan, 0, ',', '.') }}</td>
-                @endforeach
-            </tr>
-            <tr>
-                <td class="pl-3">BOP Project</td>
-                <td class="text-right font-bold">Rp {{ number_format($project->cashflows->sum('bop_project'), 0, ',', '.') }}</td>
-                @foreach($project->cashflows as $cf)
-                    <td class="text-right">Rp {{ number_format($cf->bop_project, 0, ',', '.') }}</td>
-                @endforeach
-            </tr>
-
-            {{-- SECTION 5: GROSS MARGIN / EBIT --}}
-            <tr class="bg-gross-margin">
-                <td>GROSS MARGIN / EBIT</td>
-                <td class="text-right font-black">Rp {{ number_format($project->cashflows->sum('gross_margin'), 0, ',', '.') }}</td>
-                @foreach($project->cashflows as $cf)
-                    <td class="text-right font-bold">Rp {{ number_format($cf->gross_margin, 0, ',', '.') }}</td>
-                @endforeach
-            </tr>
-            <tr>
-                <td class="pl-3">Pengurangan pph 23</td>
-                <td class="text-right font-bold">Rp {{ number_format($project->cashflows->sum('pph'), 0, ',', '.') }}</td>
-                @foreach($project->cashflows as $cf)
-                    <td class="text-right">Rp {{ number_format($cf->pph, 0, ',', '.') }}</td>
-                @endforeach
-            </tr>
-
-            {{-- SECTION 6: PPN --}}
-            <tr class="bg-ppn-header">
-                <td colspan="{{ count($project->cashflows) + 2 }}">PPn yang harus dibayarkan</td>
-            </tr>
-            <tr>
-                <td class="pl-3">PPn Keluaran</td>
-                <td class="text-right font-bold">Rp {{ number_format($project->cashflows->sum('ppn_keluaran'), 0, ',', '.') }}</td>
-                @foreach($project->cashflows as $cf)
-                    <td class="text-right">Rp {{ number_format($cf->ppn_keluaran, 0, ',', '.') }}</td>
-                @endforeach
-            </tr>
-            <tr>
-                <td class="pl-3">PPn Masukan</td>
-                <td class="text-right font-bold">Rp {{ number_format($project->cashflows->sum('ppn_masukan'), 0, ',', '.') }}</td>
-                @foreach($project->cashflows as $cf)
-                    <td class="text-right">Rp {{ number_format($cf->ppn_masukan, 0, ',', '.') }}</td>
-                @endforeach
-            </tr>
-            <tr class="bg-kredit-ppn">
-                <td class="pl-3">Kredit PPn</td>
-                <td class="text-right font-black">Rp {{ number_format($project->cashflows->sum('kredit_ppn'), 0, ',', '.') }}</td>
-                @foreach($project->cashflows as $cf)
-                    <td class="text-right font-bold">Rp {{ number_format($cf->kredit_ppn, 0, ',', '.') }}</td>
-                @endforeach
-            </tr>
-
-            {{-- SECTION 7: GROSS MARGIN + PPH --}}
-            <tr class="bg-gross-pph">
-                <td>GROSS MARGIN + PPH</td>
-                <td class="text-right font-black">Rp {{ number_format($project->cashflows->sum('gross_margin') - $project->cashflows->sum('pph'), 0, ',', '.') }}</td>
-                @foreach($project->cashflows as $cf)
-                    <td class="text-right font-bold">Rp {{ number_format($cf->gross_margin - $cf->pph, 0, ',', '.') }}</td>
-                @endforeach
-            </tr>
-
-            {{-- SECTION 8: PINJAMAN --}}
-            <tr>
-                <td class="pl-3">Penarikan Pinjaman</td>
-                <td class="text-right font-bold">Rp {{ number_format($project->cashflows->sum('penarikan_pinjaman'), 0, ',', '.') }}</td>
-                @foreach($project->cashflows as $cf)
-                    <td class="text-right">Rp {{ number_format($cf->penarikan_pinjaman, 0, ',', '.') }}</td>
-                @endforeach
-            </tr>
-            <tr>
-                <td class="pl-3">Pembayaran Pokok</td>
-                <td class="text-right font-bold">Rp {{ number_format($project->cashflows->sum('pembayaran_pokok'), 0, ',', '.') }}</td>
-                @foreach($project->cashflows as $cf)
-                    <td class="text-right">Rp {{ number_format($cf->pembayaran_pokok, 0, ',', '.') }}</td>
-                @endforeach
-            </tr>
-            <tr>
-                <td class="pl-3">Biaya Provisi</td>
-                <td class="text-right font-bold">Rp {{ number_format($project->cashflows->sum('biaya_provisi'), 0, ',', '.') }}</td>
-                @foreach($project->cashflows as $cf)
-                    <td class="text-right">Rp {{ number_format($cf->biaya_provisi, 0, ',', '.') }}</td>
-                @endforeach
-            </tr>
-            <tr>
-                <td class="pl-3">Beban Bunga</td>
-                <td class="text-right font-bold">Rp {{ number_format($project->cashflows->sum('beban_bunga'), 0, ',', '.') }}</td>
-                @foreach($project->cashflows as $cf)
-                    <td class="text-right">Rp {{ number_format($cf->beban_bunga, 0, ',', '.') }}</td>
-                @endforeach
-            </tr>
-
-            {{-- SECTION 9: CASH MARGIN & KUMULATIF --}}
-            <tr class="bg-cash-margin">
-                <td>CASH MARGIN</td>
-                <td class="text-right font-black">Rp {{ number_format($project->cashflows->sum('cash_margin'), 0, ',', '.') }}</td>
-                @foreach($project->cashflows as $cf)
-                    <td class="text-right font-bold">Rp {{ number_format($cf->cash_margin, 0, ',', '.') }}</td>
-                @endforeach
-            </tr>
-            <tr class="bg-cf-kumulatif">
-                <td>CASH FLOW KUMULATIF</td>
-                <td class="text-right font-black" style="color: #fde047;">Rp {{ number_format($project->cashflows->last()->cash_flow_kumulatif ?? 0, 0, ',', '.') }}</td>
-                @foreach($project->cashflows as $cf)
-                    <td class="text-right {{ $cf->cash_flow_kumulatif < 0 ? 'text-kumulatif-neg' : 'text-kumulatif-pos' }}">
-                        Rp {{ number_format($cf->cash_flow_kumulatif, 0, ',', '.') }}
-                    </td>
-                @endforeach
+                <td class="text-right font-bold">{{ $fmt($totalBebanBunga) }}</td>
             </tr>
         </tbody>
     </table>
-    @else
-        <p style="text-align: center; color: #64748b; padding: 20px;">Data cashflow belum tersedia.</p>
-    @endif
+</div>
+@endif
+
+@else
+    <p style="text-align: center; color: #666; padding: 20px;">Data cashflow belum tersedia.</p>
+@endif
 
 </body>
 </html>

@@ -141,7 +141,7 @@
                             <div class="mt-6 pt-4 border-t border-slate-200 flex justify-end">
                                 <button type="submit" name="target_tab" value="cashflow"
                                         class="inline-flex items-center gap-2 px-6 py-3 bg-blue-600 border border-transparent rounded-lg font-semibold text-sm text-white uppercase tracking-widest hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 shadow-md transition ease-in-out duration-150">
-                                    <span>💾 Save Information & Generate Cashflow</span>
+                                    <span>Save Information & Generate Cashflow</span>
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
                                 </button>
                             </div>
@@ -303,7 +303,7 @@
                                 <input type="number" step="0.01" name="information[loan_rate]" value="{{ old('information.loan_rate', $info->loan_rate ? round($info->loan_rate, 2) : '') }}"
                                        placeholder="Example: 1.65"
                                        class="w-full md:w-1/2 rounded-lg border-slate-300 shadow-sm focus:border-primary-500 focus:ring-primary-500">
-                                <p class="text-xs text-slate-500 mt-1">Used to calculate "Loan Amount" from Revenue / Project Value. Empty = auto use default 1.65%.</p>
+                                <p class="text-xs text-slate-500 mt-1">Used to calculate "Loan Amount" from Cost Structure. Empty = auto use default 1.65%.</p>
                                 
                                 <label class="block text-sm font-medium text-slate-700 mb-1 mt-4">Loan Period (Months)</label>
                                 <input type="number" step="1" name="assumption[periode_pinjaman]" value="{{ old('assumption.periode_pinjaman', $asumsi->periode_pinjaman ?? '') }}"
@@ -683,7 +683,7 @@
                 <div class="flex items-center justify-end gap-4">
                     <button type="submit"
                             class="inline-flex items-center px-6 py-3 bg-primary-700 border border-transparent rounded-lg font-semibold text-sm text-white uppercase tracking-widest hover:bg-primary-600 focus:bg-primary-600 active:bg-primary-800 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 transition ease-in-out duration-150 shadow-sm">
-                        💾 Save & Recalculate
+                        Save & Recalculate
                     </button>
                 </div>
             </form>

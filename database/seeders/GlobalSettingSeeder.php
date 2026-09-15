@@ -18,6 +18,12 @@ class GlobalSettingSeeder extends Seeder
             'loan_rate' => ['name' => 'Besar Pinjaman Rate (%)', 'value' => 1.65],
             'periode_pinjaman' => ['name' => 'Periode Pinjaman (Bulan)', 'value' => 12],
             'feasibility_threshold' => ['name' => 'Threshold Kelayakan (%)', 'value' => 10.89],
+            'signatory_1_name' => ['name' => 'Penandatangan 1 - Nama', 'value' => ''],
+            'signatory_1_title' => ['name' => 'Penandatangan 1 - Jabatan', 'value' => 'Mgr Product & Solution'],
+            'signatory_2_name' => ['name' => 'Penandatangan 2 - Nama', 'value' => ''],
+            'signatory_2_title' => ['name' => 'Penandatangan 2 - Jabatan', 'value' => 'Mgr Planning & Delivery'],
+            'signatory_3_name' => ['name' => 'Penandatangan 3 - Nama', 'value' => ''],
+            'signatory_3_title' => ['name' => 'Penandatangan 3 - Jabatan', 'value' => 'Mgr Marketing Sales & Solution'],
         ];
 
         foreach ($settings as $key => $data) {

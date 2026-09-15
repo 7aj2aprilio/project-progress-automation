@@ -407,8 +407,8 @@
                             <tbody class="divide-y divide-slate-200 text-slate-600">
                                 <tr>
                                     <td class="px-4 py-3 font-semibold text-slate-900">Besar Pinjaman</td>
-                                    <td class="px-4 py-3 font-mono bg-slate-50 text-slate-800">Cost Structure × 2%</td>
-                                    <td class="px-4 py-3">Default 2% dari total biaya mitra (bisa di-override manual).</td>
+                                    <td class="px-4 py-3 font-mono bg-slate-50 text-slate-800">Cost Structure x 1.65%</td>
+                                    <td class="px-4 py-3">Default 1.65% dari total biaya mitra (bisa di-override manual).</td>
                                 </tr>
                                 <tr>
                                     <td class="px-4 py-3 font-semibold text-slate-900">Biaya Provisi</td>

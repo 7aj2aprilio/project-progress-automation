@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\GlobalSetting;
 use App\Models\Project;
 use App\Services\ProjectCalculator;
 use Illuminate\Http\Request;
@@ -73,6 +74,41 @@ class ProjectController extends Controller
             ->setPaper('a4', 'landscape');
 
         return $pdf->download('Cashflow-' . str_replace(' ', '-', $project->name) . '.pdf');
+    }
+
+    public function exportProfitability(Request $request, Project $project)
+    {
+        $project->load([
+            'information', 'assumption', 'costStructure',
+            'beban', 'jaminan', 'revenues', 'pajak', 'pinjaman', 'cashflows'
+        ]);
+
+        if ($project->cashflows->count() === 0) {
+            $this->calculator->calculate($project);
+            $project->load('cashflows');
+        }
+
+        $signatories = [
+            [
+                'name' => $request->query('sig1_name', GlobalSetting::getValue('signatory_1_name', '')),
+                'title' => $request->query('sig1_title', GlobalSetting::getValue('signatory_1_title', 'Mgr Product & Solution')),
+            ],
+            [
+                'name' => $request->query('sig2_name', GlobalSetting::getValue('signatory_2_name', '')),
+                'title' => $request->query('sig2_title', GlobalSetting::getValue('signatory_2_title', 'Mgr Planning & Delivery')),
+            ],
+            [
+                'name' => $request->query('sig3_name', GlobalSetting::getValue('signatory_3_name', '')),
+                'title' => $request->query('sig3_title', GlobalSetting::getValue('signatory_3_title', 'Mgr Marketing Sales & Solution')),
+            ],
+        ];
+
+        $threshold = (float) GlobalSetting::getValue('feasibility_threshold', 10.89);
+
+        $pdf = Pdf::loadView('projects.pdf.profitability', compact('project', 'signatories', 'threshold'))
+            ->setPaper('a4', 'landscape');
+
+        return $pdf->download('Profitability-' . str_replace(' ', '-', $project->name) . '.pdf');
     }
 
     public function edit(Project $project)

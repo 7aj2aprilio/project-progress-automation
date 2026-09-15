@@ -11,9 +11,6 @@
                     Set Week Periods ({{ $weeks->count() }})
                 </button>
 
-                <a href="{{ route('weekly-reports.create', ['project' => $project->id]) }}" class="px-4 py-2 bg-indigo-600 text-white rounded-lg text-sm font-semibold hover:bg-indigo-700 shadow-sm transition-all">
-                    + Create Weekly Report
-                </a>
             </div>
         @endif
     </div>

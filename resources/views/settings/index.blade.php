@@ -65,6 +65,36 @@
                             </div>
                         </div>
 
+                        {{-- Signatory Defaults Section --}}
+                        <div class="mt-8 pt-6 border-t border-gray-200">
+                            <h3 class="text-lg font-semibold text-gray-800 mb-1">Default Signatories (PDF Export)</h3>
+                            <p class="text-sm text-gray-500 mb-4">These names and titles will appear as defaults when exporting Profitability PDF.</p>
+
+                            <div class="space-y-4">
+                                @foreach([1, 2, 3] as $i)
+                                    <div class="bg-gray-50 rounded-lg p-4 border border-gray-200">
+                                        <span class="text-xs font-semibold text-gray-500 uppercase mb-2 block">Signatory {{ $i }}</span>
+                                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                            <div>
+                                                <label class="block text-sm font-medium text-gray-700 mb-1">Name</label>
+                                                <input type="text" name="signatory_{{ $i }}_name"
+                                                       value="{{ old("signatory_{$i}_name", $settings["signatory_{$i}_name"] ?? '') }}"
+                                                       placeholder="Enter name..."
+                                                       class="w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+                                            </div>
+                                            <div>
+                                                <label class="block text-sm font-medium text-gray-700 mb-1">Title / Position</label>
+                                                <input type="text" name="signatory_{{ $i }}_title"
+                                                       value="{{ old("signatory_{$i}_title", $settings["signatory_{$i}_title"] ?? '') }}"
+                                                       placeholder="Enter title..."
+                                                       class="w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+                                            </div>
+                                        </div>
+                                    </div>
+                                @endforeach
+                            </div>
+                        </div>
+
                         <div class="mt-6 flex justify-end">
                             <button type="submit"
                                     class="inline-flex items-center px-4 py-2 bg-indigo-600 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-indigo-700 focus:bg-indigo-700 active:bg-indigo-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition ease-in-out duration-150">
@@ -77,3 +107,4 @@
         </div>
     </div>
 </x-app-layout>
+

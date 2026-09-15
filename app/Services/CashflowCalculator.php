@@ -117,7 +117,7 @@ class CashflowCalculator
         $provisiRate = (float) GlobalSetting::getValue('provisi_rate', 1);
         $monthlyInterestRate = ($sukuBungaPertahun / 12) / 100;
 
-        // Loan Rate (1.65% of Total Revenue / Nilai Proyek)
+        // Loan Rate (1.65% of Cost Structure)
         $loanRate = (float) ($info->loan_rate ?? 1.65);
         $loanBase = $baseCostMitra;
         $besarPinjamanTotal = $loanBase * ($loanRate / 100);
