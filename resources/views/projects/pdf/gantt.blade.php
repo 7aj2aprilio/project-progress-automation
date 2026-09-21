@@ -29,6 +29,7 @@
         }
         .text-left { text-align: left; }
         .text-center { text-align: center; }
+        .text-right { text-align: right; }
         .font-bold { font-weight: bold; }
         .pl-2 { padding-left: 10px; }
         .pl-4 { padding-left: 20px; }
@@ -37,31 +38,31 @@
         .sub-work { font-weight: bold; }
         .item-work { color: #4b5563; }
         
-        .col-task { width: 30%; }
+        .col-task { width: 28%; }
+        .col-bobot { width: 5%; }
         
         /* Cell colors */
-        .cell-main { background-color: #10b981; }
-        .cell-sub { background-color: #10b981; }
-        .cell-item { background-color: #10b981; }
+        .cell-active { background-color: #10b981; }
         .cell-empty { background-color: transparent; }
     </style>
 </head>
 <body>
-    <h2>Time Schedule (Gantt Chart)<br>{{ $project->name }}</h2>
+    <h2>Time Schedule<br>{{ $project->name }}</h2>
     
     <table>
         <thead>
             <tr>
                 <th rowspan="2" class="col-task">PROJECT MANAGEMENT</th>
+                <th rowspan="2" class="col-bobot">BOBOT</th>
                 @foreach($projectMonths as $month)
                     <th colspan="{{ $month['weeks_count'] }}">{{ $month['name'] }}</th>
                 @endforeach
             </tr>
             <tr>
                 @foreach($projectMonths as $month)
-                    @for($w = 1; $w <= $month['weeks_count']; $w++)
+                    @foreach($month['visible_weeks'] ?? range(1, $month['weeks_count']) as $w)
                         <th>W{{ $w }}</th>
-                    @endfor
+                    @endforeach
                 @endforeach
             </tr>
         </thead>
@@ -70,10 +71,11 @@
                 {{-- Main Work --}}
                 <tr class="main-work">
                     <td class="text-left">{{ $main->name }}</td>
+                    <td class="text-right">{{ number_format($main->base_bobot, 2, ',', '.') }}%</td>
                     @foreach($projectMonths as $month)
-                        @for($w = 1; $w <= $month['weeks_count']; $w++)
-                            <td class="text-center @if(in_array($main->id.'_'.$month['key'].'_'.$w, $ganttData)) cell-main @endif"></td>
-                        @endfor
+                        @foreach($month['visible_weeks'] ?? range(1, $month['weeks_count']) as $w)
+                            <td class="text-center @if(in_array($main->id.'_'.$month['key'].'_'.$w, $ganttData)) cell-active @endif"></td>
+                        @endforeach
                     @endforeach
                 </tr>
 
@@ -82,10 +84,11 @@
                         {{-- Sub Work --}}
                         <tr class="sub-work">
                             <td class="text-left pl-2">{{ $sub->name }}</td>
+                            <td class="text-right">{{ number_format($sub->base_bobot, 2, ',', '.') }}%</td>
                             @foreach($projectMonths as $month)
-                                @for($w = 1; $w <= $month['weeks_count']; $w++)
-                                    <td class="text-center @if(in_array($sub->id.'_'.$month['key'].'_'.$w, $ganttData)) cell-sub @endif"></td>
-                                @endfor
+                                @foreach($month['visible_weeks'] ?? range(1, $month['weeks_count']) as $w)
+                                    <td class="text-center @if(in_array($sub->id.'_'.$month['key'].'_'.$w, $ganttData)) cell-active @endif"></td>
+                                @endforeach
                             @endforeach
                         </tr>
 
@@ -93,10 +96,11 @@
                             {{-- Item Work --}}
                             <tr class="item-work">
                                 <td class="text-left pl-4">- {{ $item->name }}</td>
+                                <td class="text-right">{{ number_format($item->base_bobot, 2, ',', '.') }}%</td>
                                 @foreach($projectMonths as $month)
-                                    @for($w = 1; $w <= $month['weeks_count']; $w++)
-                                        <td class="text-center @if(in_array($item->id.'_'.$month['key'].'_'.$w, $ganttData)) cell-item @endif"></td>
-                                    @endfor
+                                    @foreach($month['visible_weeks'] ?? range(1, $month['weeks_count']) as $w)
+                                        <td class="text-center @if(in_array($item->id.'_'.$month['key'].'_'.$w, $ganttData)) cell-active @endif"></td>
+                                    @endforeach
                                 @endforeach
                             </tr>
                         @endforeach
@@ -104,10 +108,11 @@
                         {{-- Direct Item Work --}}
                         <tr class="item-work">
                             <td class="text-left pl-2">- {{ $sub->name }}</td>
+                            <td class="text-right">{{ number_format($sub->base_bobot, 2, ',', '.') }}%</td>
                             @foreach($projectMonths as $month)
-                                @for($w = 1; $w <= $month['weeks_count']; $w++)
-                                    <td class="text-center @if(in_array($sub->id.'_'.$month['key'].'_'.$w, $ganttData)) cell-item @endif"></td>
-                                @endfor
+                                @foreach($month['visible_weeks'] ?? range(1, $month['weeks_count']) as $w)
+                                    <td class="text-center @if(in_array($sub->id.'_'.$month['key'].'_'.$w, $ganttData)) cell-active @endif"></td>
+                                @endforeach
                             @endforeach
                         </tr>
                     @endif

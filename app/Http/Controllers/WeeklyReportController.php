@@ -90,13 +90,14 @@ class WeeklyReportController extends Controller
                 $offset = $firstDay->dayOfWeek; 
                 $totalDays = $lastDay->day + $offset;
                 
-                $weeksCount = ceil($totalDays / 7);
+                $calendarWeeks = (int) ceil($totalDays / 7);
                 
-                if ($weeksCount > 0) {
+                if ($calendarWeeks > 0) {
                     $projectMonths[] = [
                         'key' => $month->format('Y-m'),
                         'name' => $month->format('F Y'),
-                        'weeks_count' => $weeksCount,
+                        'weeks_count' => 4, // Default to 4 weeks
+                        'max_weeks' => max($calendarWeeks, 5), // Allow up to real calendar weeks (min 5 for manual add)
                     ];
                 }
             }
@@ -451,13 +452,16 @@ class WeeklyReportController extends Controller
         return $pdf->download('Laporan_Mingguan_Ke_' . $weeklyReport->week_number . '_' . $project->name . '.pdf');
     }
 
-    public function exportGanttPdf(Project $project)
+    public function exportGanttPdf(Request $request, Project $project)
     {
         $workItems = $project->workItems()->whereNull('parent_id')->with('children.children')->get();
         
         $ganttData = $project->ganttSchedules->map(function($s) {
             return $s->work_item_id . '_' . $s->month_year . '_' . $s->week;
         })->toArray();
+
+        // Parse visible weeks from query string (sent by UI)
+        $weeksParam = $request->query('weeks', []);
 
         $projectMonths = [];
         $startDate = $project->information && $project->information->estimasi_mulai ? \Carbon\Carbon::parse($project->information->estimasi_mulai)->startOfDay() : null;
@@ -466,16 +470,22 @@ class WeeklyReportController extends Controller
         if ($startDate && $endDate && $endDate->greaterThanOrEqualTo($startDate)) {
             $period = \Carbon\CarbonPeriod::create($startDate->copy()->startOfMonth(), '1 month', $endDate->copy()->startOfMonth());
             foreach ($period as $month) {
-                $firstDay = $month->copy()->startOfMonth();
-                $lastDay = $month->copy()->endOfMonth();
-                $offset = $firstDay->dayOfWeek; 
-                $totalDays = $lastDay->day + $offset;
-                $weeksCount = ceil($totalDays / 7);
-                if ($weeksCount > 0) {
+                $monthKey = $month->format('Y-m');
+
+                // Determine visible weeks for this month
+                if (isset($weeksParam[$monthKey]) && $weeksParam[$monthKey] !== '') {
+                    $visibleWeeks = array_map('intval', explode(',', $weeksParam[$monthKey]));
+                } else {
+                    // Default: W1-W4
+                    $visibleWeeks = [1, 2, 3, 4];
+                }
+
+                if (count($visibleWeeks) > 0) {
                     $projectMonths[] = [
-                        'key' => $month->format('Y-m'),
+                        'key' => $monthKey,
                         'name' => $month->format('F Y'),
-                        'weeks_count' => $weeksCount,
+                        'visible_weeks' => $visibleWeeks,
+                        'weeks_count' => count($visibleWeeks),
                     ];
                 }
             }

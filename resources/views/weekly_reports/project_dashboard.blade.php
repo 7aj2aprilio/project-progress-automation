@@ -31,12 +31,12 @@
                             <button @click="activeTab = 'jadwal'"
                                     :class="activeTab === 'jadwal' ? 'border-indigo-500 text-indigo-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'"
                                     class="whitespace-nowrap pb-4 px-1 border-b-2 font-medium text-sm">
-                                3. Time Schedule (Gantt)
+                                3. Time Schedule
                             </button>
                             <button @click="activeTab = 'time_schedule'"
                                     :class="activeTab === 'time_schedule' ? 'border-indigo-500 text-indigo-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'"
                                     class="whitespace-nowrap pb-4 px-1 border-b-2 font-medium text-sm">
-                                4. Time Schedule & S-Curve
+                                4. S-Curve
                             </button>
                         </nav>
                     </div>

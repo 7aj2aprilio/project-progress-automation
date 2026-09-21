@@ -1,8 +1,13 @@
+# Dependencies (will be installed fresh in Docker)
 /vendor
 /node_modules
+
+# Built assets (rebuilt in Docker)
 /public/build
 /public/hot
 /public/storage
+
+# Storage data (mounted as volumes)
 /storage/*.key
 /storage/app/public/*
 !/storage/app/public/.gitignore
@@ -17,13 +22,44 @@
 !/storage/framework/views/.gitignore
 /storage/logs/*
 !/storage/logs/.gitignore
+
+# Environment files
 .env
 .env.backup
 .env.production
-.phpunit.result.cache
-Homestead.json
-Homestead.yaml
-npm-debug.log
-yarn-error.log
+
+# Git
+.git
+.gitattributes
+.gitignore
+
+# IDE / Editor
 /.idea
 /.vscode
+.editorconfig
+
+# Testing
+.phpunit.result.cache
+/tests
+
+# CI/CD
+Homestead.json
+Homestead.yaml
+
+# Logs
+npm-debug.log
+yarn-error.log
+
+# Documentation & non-code files
+*.md
+!README.md
+*.xlsx
+*.xls
+*.png
+*.webp
+
+# Docker files (don't need themselves inside the image)
+docker-compose.yml
+
+# Agents config
+/.agents

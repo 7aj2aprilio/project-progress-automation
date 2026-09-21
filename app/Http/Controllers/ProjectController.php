@@ -282,7 +282,7 @@ class ProjectController extends Controller
         $request->validate([
             'work_item_id' => 'required|exists:work_items,id',
             'month_year' => 'required|string',
-            'week' => 'required|integer|min:1|max:5',
+            'week' => 'required|integer|min:1|max:6',
         ]);
 
         $schedule = \App\Models\GanttSchedule::where('project_id', $project->id)
@@ -327,5 +327,21 @@ class ProjectController extends Controller
         return redirect()->route('projects.edit', $project)
             ->with('success', 'Data cashflow berhasil dibersihkan dan dihitung ulang dari awal.')
             ->with('target_tab', 'cashflow');
+    }
+
+    /**
+     * Save gantt week visibility config (which weeks are shown per month).
+     */
+    public function saveGanttWeekConfig(Request $request, Project $project)
+    {
+        $request->validate([
+            'week_config' => 'required|array',
+        ]);
+
+        $project->update([
+            'gantt_week_config' => $request->input('week_config'),
+        ]);
+
+        return response()->json(['status' => 'saved']);
     }
 }

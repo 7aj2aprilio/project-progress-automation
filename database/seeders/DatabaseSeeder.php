@@ -13,10 +13,12 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         $this->call([
+            RoleSeeder::class,
             UserSeeder::class,
             GlobalSettingSeeder::class,
-            ProjectSeeder::class,
-            RABSeeder::class,
+            RABSeeder::class, // Sample Project 1
+            RenovasiWitelNusaTenggaraSeeder::class, // Sample Project 2
+            PekerjaanPlafonPengecatanPompaClsMandalikaSeeder::class, // Sample Project 3
         ]);
     }
 }

@@ -65,6 +65,7 @@ Route::middleware('auth')->group(function () {
         
     // Gantt Schedule Toggle & Export
     Route::post('/projects/{project}/toggle-gantt', [App\Http\Controllers\ProjectController::class, 'toggleGantt'])->name('projects.toggle-gantt');
+    Route::post('/projects/{project}/save-gantt-week-config', [App\Http\Controllers\ProjectController::class, 'saveGanttWeekConfig'])->name('projects.save-gantt-week-config');
     Route::get('/projects/{project}/gantt/pdf', [App\Http\Controllers\WeeklyReportController::class, 'exportGanttPdf'])->name('projects.gantt.pdf');
 
     // Time Schedule & Kurva S Export PDF

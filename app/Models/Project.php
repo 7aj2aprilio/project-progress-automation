@@ -14,6 +14,11 @@ class Project extends Model
     protected $fillable = [
         'name',
         'status',
+        'gantt_week_config',
+    ];
+
+    protected $casts = [
+        'gantt_week_config' => 'array',
     ];
 
     // ── Static Modules (1:1) ──────
