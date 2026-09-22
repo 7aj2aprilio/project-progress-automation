@@ -473,8 +473,12 @@ class WeeklyReportController extends Controller
                 $monthKey = $month->format('Y-m');
 
                 // Determine visible weeks for this month
-                if (isset($weeksParam[$monthKey]) && $weeksParam[$monthKey] !== '') {
-                    $visibleWeeks = array_map('intval', explode(',', $weeksParam[$monthKey]));
+                if (array_key_exists($monthKey, $weeksParam)) {
+                    if (empty($weeksParam[$monthKey])) {
+                        $visibleWeeks = [];
+                    } else {
+                        $visibleWeeks = array_map('intval', explode(',', (string) $weeksParam[$monthKey]));
+                    }
                 } else {
                     // Default: W1-W4
                     $visibleWeeks = [1, 2, 3, 4];

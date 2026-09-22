@@ -52,7 +52,7 @@
     <table>
         <thead>
             <tr>
-                <th rowspan="2" class="col-task">PROJECT MANAGEMENT</th>
+                <th rowspan="2" class="col-task">URAIAN PEKERJAAN</th>
                 <th rowspan="2" class="col-bobot">BOBOT</th>
                 @foreach($projectMonths as $month)
                     <th colspan="{{ $month['weeks_count'] }}">{{ $month['name'] }}</th>
