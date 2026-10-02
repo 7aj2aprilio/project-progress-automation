@@ -97,17 +97,17 @@ class CashflowCalculator
         $carAssurance = 0;
         $iuranJasa = 0;
         $biayaPengawasan = 0;
-        $bopProject = 0;
+        $bopProject = $baseCostMitra * 0.01; // Auto 1% of Cost Mitra
 
         foreach ($project->beban as $b) {
             $name = strtolower($b->name);
             $amt = (float) $b->amount;
-            if (str_contains($name, 'fee fasilitas')) $feeJaminan += $amt;
-            elseif (str_contains($name, 'admin')) $adminJaminan += $amt;
-            elseif (str_contains($name, 'car') || str_contains($name, 'assurance')) $carAssurance += $amt;
-            elseif (str_contains($name, 'iuran')) $iuranJasa += $amt;
-            elseif (str_contains($name, 'pengawasan')) $biayaPengawasan += $amt;
-            elseif (str_contains($name, 'bop')) $bopProject += $amt;
+            if (str_contains($name, 'fee fasilitas')) $feeJaminan = $amt;
+            elseif (str_contains($name, 'admin')) $adminJaminan = $amt;
+            elseif (str_contains($name, 'car') || str_contains($name, 'assurance')) $carAssurance = $amt;
+            elseif (str_contains($name, 'iuran')) $iuranJasa = $amt;
+            elseif (str_contains($name, 'pengawasan')) $biayaPengawasan = $amt;
+            elseif (str_contains($name, 'bop')) $bopProject = $amt;
         }
 
         // Global Rates
