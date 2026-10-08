@@ -22,9 +22,6 @@ class CashflowTest extends TestCase
         $project->information()->create([
             'estimasi_mulai' => '2026-09-01',
             'estimasi_selesai' => '2027-02-28',
-        ]);
-
-        $project->costStructure()->create([
             'biaya_mitra_pelaksana' => 203967799,
         ]);
 
@@ -56,9 +53,6 @@ class CashflowTest extends TestCase
         $project->information()->create([
             'estimasi_mulai' => '2026-09-01',
             'estimasi_selesai' => '2027-02-28',
-        ]);
-
-        $project->costStructure()->create([
             'biaya_mitra_pelaksana' => 203967799,
         ]);
 
@@ -92,17 +86,12 @@ class CashflowTest extends TestCase
         $project->information()->create([
             'estimasi_mulai' => '2026-09-01',
             'estimasi_selesai' => '2027-02-28',
-            'loan_rate' => 1.65,
-        ]);
-
-        $project->costStructure()->create([
             'biaya_mitra_pelaksana' => 203967799,
+            'total_revenue' => 279594750, // biaya mitra + management fee 75626951
         ]);
 
-        $project->revenues()->create([
-            'name' => 'Management Fee GSD',
-            'amount' => 75626951,
-            'is_manual' => 1,
+        $project->assumption()->create([
+            'loan_rate' => 1.65,
         ]);
 
         $calculator = app(CashflowCalculator::class);
@@ -151,17 +140,12 @@ class CashflowTest extends TestCase
         $project->information()->create([
             'estimasi_mulai' => '2026-08-25',
             'estimasi_selesai' => '2026-09-25',
-            'loan_rate' => 1.65,
-        ]);
-
-        $project->costStructure()->create([
             'biaya_mitra_pelaksana' => 36400000,
+            'total_revenue' => 58862000, // biaya mitra + management fee 22462000
         ]);
 
-        $project->revenues()->create([
-            'name' => 'Management Fee GSD',
-            'amount' => 22462000,
-            'is_manual' => 1,
+        $project->assumption()->create([
+            'loan_rate' => 1.65,
         ]);
 
         $calculator = app(CashflowCalculator::class);
@@ -213,17 +197,12 @@ class CashflowTest extends TestCase
         $project->information()->create([
             'estimasi_mulai' => '2026-08-25',
             'estimasi_selesai' => '2026-09-25',
-            'loan_rate' => 1.65,
-        ]);
-
-        $project->costStructure()->create([
             'biaya_mitra_pelaksana' => 21982187,
+            'total_revenue' => 29431250, // biaya mitra + management fee 7449063
         ]);
 
-        $project->revenues()->create([
-            'name' => 'Management Fee GSD',
-            'amount' => 7449063,
-            'is_manual' => 1,
+        $project->assumption()->create([
+            'loan_rate' => 1.65,
         ]);
 
         $calculator = app(CashflowCalculator::class);
@@ -276,9 +255,6 @@ class CashflowTest extends TestCase
             'lokasi_project' => 'Jakarta',
             'estimasi_mulai' => '2026-09-01',
             'estimasi_selesai' => '2027-02-28',
-        ]);
-
-        $project->costStructure()->create([
             'biaya_mitra_pelaksana' => 203967799,
         ]);
 
@@ -289,5 +265,113 @@ class CashflowTest extends TestCase
 
         $response->assertStatus(200);
         $response->assertHeader('content-type', 'application/pdf');
+    }
+
+    public function test_project_pages_render_with_cashflow_parameter_panel(): void
+    {
+        $user = User::factory()->create(['role' => 'admin']);
+
+        $response = $this->actingAs($user)->post(route('projects.store'), ['name' => 'Proyek Panel']);
+        $project = Project::where('name', 'Proyek Panel')->firstOrFail();
+        $response->assertRedirect(route('projects.edit', $project));
+
+        $this->actingAs($user)->get(route('projects.edit', $project))
+            ->assertOk()
+            ->assertSee('assumption[loan_rate]', false)
+            ->assertSee('information[biaya_mitra_pelaksana]', false)
+            ->assertSee('assumption[jaminan_uang_muka_pct]', false)
+            ->assertDontSee('3. Cost & Expenses', false);
+
+        $this->actingAs($user)->get(route('projects.show', $project))
+            ->assertOk()
+            ->assertSee('2. Project Cashflow')
+            ->assertDontSee('6. Loans');
+
+        $this->actingAs($user)->get(route('dashboard'))->assertOk();
+
+        $this->actingAs($user)->get(route('projects.export-profitability', $project))
+            ->assertOk()
+            ->assertHeader('content-type', 'application/pdf');
+    }
+
+    public function test_update_saves_loan_rate_base_values_and_guarantees(): void
+    {
+        $user = User::factory()->create(['role' => 'admin']);
+
+        $project = Project::create(['name' => 'Proyek Parameter', 'status' => 'draft']);
+        $project->information()->create([
+            'estimasi_mulai' => '2026-08-25',
+            'estimasi_selesai' => '2026-09-25',
+        ]);
+        $project->assumption()->create([]);
+        app(CashflowCalculator::class)->calculate($project);
+
+        $payload = [
+            'name' => 'Proyek Parameter',
+            'status' => 'draft',
+            'information' => [
+                'estimasi_mulai' => '2026-08-25',
+                'estimasi_selesai' => '2026-09-25',
+                'total_revenue' => 58862000,
+                'biaya_mitra_pelaksana' => 36400000,
+            ],
+            'assumption' => [
+                'loan_rate' => 2,
+                'periode_pinjaman' => 12,
+                'jaminan_uang_muka_pct' => 10,
+                'jaminan_pelaksanaan_pct' => 5,
+            ],
+            'cashflows' => [
+                0 => ['pct_top_pelanggan' => 0, 'pct_top_mitra' => 0],
+                1 => ['pct_top_pelanggan' => 100, 'pct_top_mitra' => 100],
+            ],
+        ];
+
+        $this->actingAs($user)->put(route('projects.update', $project), $payload)
+            ->assertRedirect(route('projects.show', $project));
+
+        $project = $project->fresh();
+        $this->assertEquals(2, (float) $project->assumption->loan_rate);
+        $this->assertEquals(58862000, (float) $project->information->total_revenue);
+        $this->assertEquals(58862000, $project->total_revenue);
+        $this->assertEquals(728000, $project->besar_pinjaman); // 36.400.000 × 2%
+        $this->assertEquals(728000, round($project->cashflows->firstWhere('month_index', 0)->penarikan_pinjaman));
+
+        $jaminan = collect($project->jaminan_items)->keyBy('name');
+        $this->assertEquals(5886200, $jaminan['Jaminan Uang Muka']['amount']);
+        $this->assertEquals(2943100, $jaminan['Jaminan Pelaksanaan']['amount']);
+        $this->assertEquals(0, $jaminan['Jaminan Penawaran']['amount']);
+
+        // Loan rate dikosongkan → kembali ke default 1.65%
+        $payload['assumption']['loan_rate'] = '';
+        $this->actingAs($user)->put(route('projects.update', $project), $payload);
+
+        $project = $project->fresh();
+        $this->assertNull($project->assumption->loan_rate);
+        $this->assertEquals(600600, $project->besar_pinjaman); // 36.400.000 × 1.65%
+        $this->assertEquals(600600, round($project->cashflows->firstWhere('month_index', 0)->penarikan_pinjaman));
+    }
+
+    public function test_summary_uses_base_values_when_cashflow_has_no_distribution(): void
+    {
+        $project = Project::create(['name' => 'Proyek Tanpa TOP', 'status' => 'completed']);
+        $project->information()->create([
+            'estimasi_mulai' => '2026-09-22',
+            'estimasi_selesai' => '2026-11-02',
+            'total_revenue' => 17537250,
+            'biaya_mitra_pelaksana' => 17537250,
+        ]);
+        $project->assumption()->create([]);
+        app(CashflowCalculator::class)->calculate($project);
+
+        $project = $project->fresh();
+        $this->assertEquals(0, $project->cashflows->sum('cash_in'));
+        $this->assertEquals(17537250, $project->total_revenue);
+        $this->assertEquals(17537250, $project->total_cost);
+        $this->assertEquals(464737, $project->total_pph);   // 2.65% × revenue
+        $this->assertEquals(289365, $project->besar_pinjaman); // 1.65% × biaya mitra
+        $this->assertEquals(2894, $project->provisi);       // 1% × besar pinjaman
+        $this->assertEquals(2626, $project->bunga_pinjaman); // 10.89% ÷ 12 × besar pinjaman
+        $this->assertEquals(0, $project->kredit_ppn);
     }
 }

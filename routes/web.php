@@ -42,6 +42,18 @@ Route::middleware('auth')->group(function () {
         Route::put('/work-items/{workItem}', [App\Http\Controllers\WorkItemController::class, 'update'])->name('work-items.update');
         Route::delete('/work-items/{workItem}', [App\Http\Controllers\WorkItemController::class, 'destroy'])->name('work-items.destroy');
 
+        // BoQ Import from Excel (upload -> preview -> confirm)
+        Route::post('/projects/{project}/boq-import', [App\Http\Controllers\BoqImportController::class, 'upload'])->name('boq-import.upload');
+        Route::get('/projects/{project}/boq-import/{token}', [App\Http\Controllers\BoqImportController::class, 'preview'])->whereUuid('token')->name('boq-import.preview');
+        Route::post('/projects/{project}/boq-import/{token}', [App\Http\Controllers\BoqImportController::class, 'confirm'])->whereUuid('token')->name('boq-import.confirm');
+        Route::delete('/projects/{project}/boq-import/{token}', [App\Http\Controllers\BoqImportController::class, 'cancel'])->whereUuid('token')->name('boq-import.cancel');
+
+        // BoQ Import as new projects (1 BoQ table in the Excel = 1 project)
+        Route::post('/boq-import', [App\Http\Controllers\BoqImportController::class, 'uploadNew'])->name('boq-import.upload-new');
+        Route::get('/boq-import/{token}', [App\Http\Controllers\BoqImportController::class, 'previewNew'])->whereUuid('token')->name('boq-import.preview-new');
+        Route::post('/boq-import/{token}', [App\Http\Controllers\BoqImportController::class, 'confirmNew'])->whereUuid('token')->name('boq-import.confirm-new');
+        Route::delete('/boq-import/{token}', [App\Http\Controllers\BoqImportController::class, 'cancelNew'])->whereUuid('token')->name('boq-import.cancel-new');
+
         // Time Schedule & Kurva S Management
         Route::post('/projects/{project}/weeks', [App\Http\Controllers\TimeScheduleController::class, 'saveWeeks'])->name('projects.weeks.save');
         Route::post('/projects/{project}/time-schedule/plans', [App\Http\Controllers\TimeScheduleController::class, 'savePlans'])->name('projects.time-schedule.plans.save');

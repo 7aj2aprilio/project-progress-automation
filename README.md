@@ -77,31 +77,35 @@ Open `http://localhost:8000` in your browser.
 | Input/edit modul | ✅ | ✅ | ❌ |
 | Lihat / track data | ✅ | ✅ | ✅ |
 
-## Data Modules (8 per project)
+## Profitability Data (per project)
 
-1. **Informasi Project** — Data umum proyek (statis)
-2. **Asumsi-Asumsi** — Suku bunga, PPN, PPh, periode pinjaman (statis, partial auto)
-3. **Cost Structure** — Biaya mitra pelaksana (statis)
-4. **Beban Lainnya** — Fee, CAR, pengawasan, BOP (statis)
-5. **Jaminan-Jaminan** — Revenue × % per jenis (dinamis)
-6. **Revenue Stream** — Jasa pelaksanaan + management fee (statis)
-7. **Perpajakan** — PPh, PPN keluaran/masukan (dinamis)
-8. **Pinjaman** — Besar pinjaman, provisi, bunga (dinamis)
+Halaman edit proyek punya 2 tab:
+
+1. **Information & Assumptions** — Data umum proyek dan periode (`project_informations`)
+2. **Project Cashflow** — Semua input profitability:
+   - **Panel parameter**: Loan Rate (kosong = default 1.65%), Periode Pinjaman, Base Value (Total Revenue & Biaya Mitra Pelaksana), dan 4 % Jaminan
+   - **Tabel cashflow bulanan** (`project_cashflows`): % TOP Pelanggan/Mitra, Jasa Konstruksi, Management Fee, Biaya Mitra, dan Beban Lainnya (Fee/Admin Jaminan, CAR, Iuran Jasa, Pengawasan, BOP). Pajak, pinjaman, cash margin, dan kumulatif dihitung otomatis.
+
+Tabel: `project_informations` (termasuk `total_revenue`, `biaya_mitra_pelaksana`), `assumptions` (termasuk `loan_rate`, `periode_pinjaman`, `jaminan_*_pct`), `project_cashflows`. Tarif PPN, PPh, suku bunga, provisi, dan threshold kelayakan ada di `global_settings` (menu Pengaturan Global).
+
+Ringkasan kelayakan (Gross Margin, PPh, Provisi, Bunga, Net Income) dijumlahkan dari `project_cashflows`. Jika cashflow belum punya cash in, ringkasan dihitung dari Base Value dengan rumus yang sama.
 
 ## Auto-Calculation Formulas
 
 | Item | Formula |
 |------|---------|
 | Suku Bunga/Bulan | Suku Bunga Pertahun ÷ 12 |
-| Besar Pinjaman | Cost Structure × 2% |
-| Biaya Provisi | Besar Pinjaman × 1% |
+| Besar Pinjaman | Biaya Mitra × Loan Rate (default 1.65%) |
+| Biaya Provisi | Besar Pinjaman × Provisi rate (default 1%) |
 | Bunga Pinjaman/Bulan | (Pertahun ÷ 12 ÷ 100) × 1 × Besar Pinjaman |
-| Jaminan (tiap jenis) | Revenue × % input |
-| PPh Pasal 23 | Revenue × PPh rate |
-| PPN Keluaran | Cost × PPN rate |
-| PPN Masukan | Revenue × PPN rate |
+| Jaminan (tiap jenis) | Total Revenue × % input |
+| PPh Pasal 23 | Cash In × PPh rate |
+| PPN Keluaran | 11/12 × PPN rate × Cash In |
+| PPN Masukan | 11/12 × PPN rate × Biaya Mitra |
+| Kredit PPN | PPN Keluaran − PPN Masukan |
+| Cash Margin | Gross Margin − PPh + Penarikan − Pokok − Provisi − Bunga |
 
-Calculated fields can be manually overridden. Override values are preserved during recalculation (`is_manual` flag).
+Nominal bulanan yang diisi manual di tabel cashflow diprioritaskan di atas hasil % TOP.
 
 ## Project Structure
 
@@ -118,14 +122,11 @@ app/
 │   ├── Project.php
 │   ├── ProjectInformation.php
 │   ├── Assumption.php
-│   ├── CostStructure.php
-│   ├── OtherCharge.php
-│   ├── Guarantee.php
-│   ├── RevenueStream.php
-│   ├── Tax.php
-│   └── Loan.php
+│   ├── ProjectCashflow.php
+│   └── GlobalSetting.php
 └── Services/
-    └── ProjectCalculator.php
+    ├── ProjectCalculator.php
+    └── CashflowCalculator.php
 ```
 
 ## License

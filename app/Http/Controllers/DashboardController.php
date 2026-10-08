@@ -9,7 +9,7 @@ class DashboardController extends Controller
 {
     public function index()
     {
-        $projects = Project::with(['information', 'costStructure', 'revenues', 'beban'])
+        $projects = Project::with(['information', 'assumption', 'cashflows'])
             ->latest()
             ->get();
 

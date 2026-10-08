@@ -20,6 +20,11 @@ class Assumption extends Model
         'ppn',
         'pph_23',
         'periode_pinjaman',
+        'loan_rate',
+        'jaminan_uang_muka_pct',
+        'jaminan_penawaran_pct',
+        'jaminan_pelaksanaan_pct',
+        'jaminan_pemeliharaan_pct',
     ];
 
     protected function casts(): array

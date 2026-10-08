@@ -215,7 +215,6 @@
 @php
     $info = $project->information;
     $asumsi = $project->assumption;
-    $cost = $project->costStructure;
 
     $fmt = function($v) { return number_format($v ?? 0, 0, ',', '.'); };
     $fmtPct = function($v, $dec = 2) { return number_format($v ?? 0, $dec, ',', '.'); };
@@ -245,28 +244,19 @@
     $managementFeePercent = $totalCashIn > 0 ? ($managementFee / $totalCashIn * 100) : 0;
 
     // Cost
-    $biayaMitra = $cost->biaya_mitra_pelaksana ?? 0;
+    $biayaMitra = $info->biaya_mitra_pelaksana ?? 0;
     $totalCost = $project->total_cost;
 
     // Beban
-    $bebanItems = $project->beban;
-    $bebanCar = $bebanItems->first(function($b) { return str_contains(strtolower($b->name), 'car') || str_contains(strtolower($b->name), 'assurance'); });
-    $bebanBop = $bebanItems->first(function($b) { return str_contains(strtolower($b->name), 'bop'); });
-    $carPercent = $totalCashIn > 0 ? (($bebanCar->amount ?? 0) / $totalCashIn * 100) : 0;
-    $bopPercent = $totalCashIn > 0 ? (($bebanBop->amount ?? 0) / $totalCashIn * 100) : 0;
+    $carPercent = $totalCashIn > 0 ? ($project->cashflows->sum('car') / $totalCashIn * 100) : 0;
+    $bopPercent = $totalCashIn > 0 ? ($project->cashflows->sum('bop_project') / $totalCashIn * 100) : 0;
 
     // Jaminan
-    $jaminanItems = $project->jaminan;
+    $jaminanItems = $project->jaminan_items;
 
     // Pajak
     $pphAmount = $project->total_pph;
-    $ppnObj = $project->pajak->first(function($p) { return str_contains(strtolower($p->name), 'ppn') || str_contains(strtolower($p->name), 'keluaran'); });
-    $ppnAmountVal = $ppnObj->amount ?? $project->cashflows->sum('ppn_keluaran');
-
-    // Pinjaman
-    $besarPinjaman = $project->pinjaman->first(function($p) { return str_contains(strtolower($p->name), 'besar'); });
-    $biayaProvisi = $project->pinjaman->first(function($p) { return str_contains(strtolower($p->name), 'provisi'); });
-    $bungaPinjaman = $project->pinjaman->first(function($p) { return str_contains(strtolower($p->name), 'bunga'); });
+    $ppnAmountVal = $project->ppn_keluaran;
 @endphp
 
 {{-- ═══════════════════════════════════════════ --}}
@@ -317,13 +307,9 @@
         <tr><td class="indent">BOP Project</td><td class="text-right">{{ $fmtPct($bopPercent) }}%</td><td class="text-right"></td></tr>
 
         <tr class="section-hdr"><td colspan="3">JAMINAN - JAMINAN</td></tr>
-        @forelse($jaminanItems as $j)
-            <tr><td class="indent">{{ $j->name }}</td><td class="text-right">{{ $j->percentage ? $fmtPct($j->percentage, 1) . '%' : '0,0%' }}</td><td class="text-right"></td></tr>
-        @empty
-            @foreach(['Jaminan Uang muka', 'Jaminan Penawaran', 'Jaminan Pelaksanaan', 'Jaminan Pemeliharaan'] as $jName)
-                <tr><td class="indent">{{ $jName }}</td><td class="text-right">0,0%</td><td class="text-right"></td></tr>
-            @endforeach
-        @endforelse
+        @foreach($jaminanItems as $j)
+            <tr><td class="indent">{{ $j['name'] }}</td><td class="text-right">{{ $j['percentage'] ? $fmtPct($j['percentage'], 1) . '%' : '0,0%' }}</td><td class="text-right"></td></tr>
+        @endforeach
 
         <tr class="section-hdr">
             <td colspan="2">REVENUE STREAM / CASH IN</td>
@@ -337,9 +323,9 @@
         <tr><td class="indent" colspan="2">PPn</td><td class="text-right">{{ $fmt($ppnAmountVal) }}</td></tr>
 
         <tr class="section-hdr"><td colspan="3">PINJAMAN</td></tr>
-        <tr><td class="indent" colspan="2">Besar Pinjaman</td><td class="text-right">{{ $fmt($besarPinjaman->amount ?? 0) }}</td></tr>
-        <tr><td class="indent" colspan="2">Biaya Provisi</td><td class="text-right">{{ $fmt($biayaProvisi->amount ?? $project->provisi) }}</td></tr>
-        <tr><td class="indent" colspan="2">Bunga Pinjaman</td><td class="text-right">{{ $fmt($bungaPinjaman->amount ?? $project->bunga_pinjaman) }}</td></tr>
+        <tr><td class="indent" colspan="2">Besar Pinjaman</td><td class="text-right">{{ $fmt($project->besar_pinjaman) }}</td></tr>
+        <tr><td class="indent" colspan="2">Biaya Provisi</td><td class="text-right">{{ $fmt($project->provisi) }}</td></tr>
+        <tr><td class="indent" colspan="2">Bunga Pinjaman</td><td class="text-right">{{ $fmt($project->bunga_pinjaman) }}</td></tr>
     </table>
 </td>
 
@@ -408,7 +394,7 @@
         </tr>
         <tr><td class="font-bold" colspan="3" style="background:#eee;">Notes lain-lain:</td></tr>
         <tr><td colspan="2" class="indent">Biaya Mitra Pelaksana (Exclude PPN)</td><td class="text-right">{{ $fmt($project->cashflows->sum('biaya_mitra') ?: $biayaMitra) }}</td></tr>
-        <tr><td colspan="2" class="indent">BOP Project</td><td class="text-right">{{ $fmt($project->cashflows->sum('bop_project') ?: ($bebanBop->amount ?? 0)) }}</td></tr>
+        <tr><td colspan="2" class="indent">BOP Project</td><td class="text-right">{{ $fmt($project->cashflows->sum('bop_project')) }}</td></tr>
         <tr><td colspan="2" class="indent">Management Fee GSD</td><td class="text-right">{{ $fmt($managementFee) }}</td></tr>
     </table>
 

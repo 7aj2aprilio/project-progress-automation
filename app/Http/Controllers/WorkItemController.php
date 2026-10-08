@@ -13,7 +13,7 @@ class WorkItemController extends Controller
         $validated = $request->validate([
             'parent_id' => 'nullable|exists:work_items,id',
             'type' => 'required|in:main,sub,item',
-            'name' => 'required|string|max:255',
+            'name' => 'required|string|max:2000',
             'volume' => 'nullable|numeric|min:0',
             'unit' => 'nullable|string|max:50',
             'unit_price' => 'nullable|numeric|min:0',
@@ -27,7 +27,7 @@ class WorkItemController extends Controller
     public function update(Request $request, WorkItem $workItem)
     {
         $validated = $request->validate([
-            'name' => 'required|string|max:255',
+            'name' => 'required|string|max:2000',
             'volume' => 'nullable|numeric|min:0',
             'unit' => 'nullable|string|max:50',
             'unit_price' => 'nullable|numeric|min:0',

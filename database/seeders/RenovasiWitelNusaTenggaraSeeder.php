@@ -38,6 +38,7 @@ class RenovasiWitelNusaTenggaraSeeder extends Seeder
                     'top_pembayaran_mitra' => 'Termin 100%',
                     'top_pembayaran_pelanggan' => 'Progress Selesai',
                     'total_revenue' => 56272400,
+                    'biaya_mitra_pelaksana' => 56272400,
                 ]
             );
 
@@ -50,36 +51,6 @@ class RenovasiWitelNusaTenggaraSeeder extends Seeder
                     'periode_pinjaman' => 1,
                 ]
             );
-
-            $project->costStructure()->updateOrCreate(
-                ['project_id' => $project->id],
-                [
-                    'biaya_mitra_pelaksana' => 56272400,
-                ]
-            );
-
-            if ($project->revenues()->count() === 0) {
-                $project->revenues()->create([
-                    'name' => 'Pendapatan Renovasi Gedung Witel',
-                    'amount' => 56272400,
-                ]);
-            }
-
-            if ($project->pajak()->count() === 0) {
-                $project->pajak()->createMany([
-                    ['name' => 'PPh Pasal 23'],
-                    ['name' => 'PPN Keluaran'],
-                    ['name' => 'PPN Masukan'],
-                ]);
-            }
-
-            if ($project->pinjaman()->count() === 0) {
-                $project->pinjaman()->createMany([
-                    ['name' => 'Besar Pinjaman'],
-                    ['name' => 'Biaya Provisi'],
-                    ['name' => 'Bunga Pinjaman (per bulan)'],
-                ]);
-            }
 
             // 4. Calculate Financials
             $calculator = app(ProjectCalculator::class);

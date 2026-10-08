@@ -39,11 +39,31 @@
     <div class="flex justify-between items-center mb-4">
         <h3 class="text-lg font-semibold text-slate-800">Work Details (BoQ)</h3>
         @if(auth()->user()->canEdit())
-            <button @click="openAdd('main', null, 'Add Main Work')" class="px-4 py-2 bg-indigo-600 text-white rounded-lg text-sm font-semibold hover:bg-indigo-700">
-                + Add Main Work
-            </button>
+            <div class="flex items-center gap-2">
+                <form action="{{ route('boq-import.upload', $project) }}" method="POST" enctype="multipart/form-data" x-ref="boqImportForm">
+                    @csrf
+                    <input type="file" name="file" accept=".xlsx,.xls" class="hidden" x-ref="boqImportFile" @change="$refs.boqImportForm.submit()">
+                    <button type="button" @click="$refs.boqImportFile.click()" class="px-4 py-2 bg-emerald-600 text-white rounded-lg text-sm font-semibold hover:bg-emerald-700">
+                        Upload Excel
+                    </button>
+                </form>
+                <button @click="openAdd('main', null, 'Add Main Work')" class="px-4 py-2 bg-indigo-600 text-white rounded-lg text-sm font-semibold hover:bg-indigo-700">
+                    + Add Main Work
+                </button>
+            </div>
         @endif
     </div>
+
+    @if(session('success'))
+        <div class="mb-4 px-4 py-3 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-lg text-sm">
+            {{ session('success') }}
+        </div>
+    @endif
+    @if(session('error') || $errors->has('file'))
+        <div class="mb-4 px-4 py-3 bg-red-50 border border-red-200 text-red-800 rounded-lg text-sm">
+            {{ session('error') ?? $errors->first('file') }}
+        </div>
+    @endif
 
     <!-- Modal Form (Tambah/Edit) -->
     <div x-show="showModal" class="fixed inset-0 z-50 overflow-y-auto" style="display: none;">

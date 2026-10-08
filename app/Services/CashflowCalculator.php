@@ -4,10 +4,6 @@ namespace App\Services;
 
 use App\Models\Project;
 use App\Models\ProjectCashflow;
-use App\Models\ProjectRevenue;
-use App\Models\ProjectBeban;
-use App\Models\ProjectPajak;
-use App\Models\ProjectPinjaman;
 use App\Models\GlobalSetting;
 use Carbon\Carbon;
 
@@ -18,10 +14,7 @@ class CashflowCalculator
      */
     public function calculate(Project $project): void
     {
-        $project->load([
-            'information', 'costStructure', 'revenues',
-            'beban', 'jaminan', 'pajak', 'pinjaman', 'cashflows'
-        ]);
+        $project->load(['information', 'assumption', 'cashflows']);
 
         $info = $project->information;
         if (! $info) return;
@@ -46,7 +39,7 @@ class CashflowCalculator
         $manualFeeSum = (float) $existing->sum('management_fee');
 
         // Cost Mitra base
-        $costMitraDb = (float) ($project->costStructure->biaya_mitra_pelaksana ?? 0);
+        $costMitraDb = (float) ($info->biaya_mitra_pelaksana ?? 0);
         if ($manualCostMitraSum > 0) {
             $baseCostMitra = $manualCostMitraSum;
         } elseif ($costMitraDb > 0 && abs($costMitraDb - 203967799) <= 1) {
@@ -60,55 +53,33 @@ class CashflowCalculator
         // Revenue bases
         $info = $project->information;
         $infoTotalRev = ($info && $info->total_revenue > 0) ? (float) $info->total_revenue : 0;
-        $revModuleSum = (float) $project->revenues()->sum('amount');
-        $feeFromRevModule = (float) $project->revenues()->where('name', 'like', '%Management Fee%')->sum('amount');
-        $jasaFromRevModule = (float) $project->revenues()->where('name', 'like', '%Jasa%')->sum('amount');
 
         // Determine Base Fee Revenue and Base Jasa Revenue
         $baseFeeRevenue = 0;
         if ($manualFeeSum > 0) {
             $baseFeeRevenue = $manualFeeSum;
-        } elseif ($feeFromRevModule > 0) {
-            $baseFeeRevenue = $feeFromRevModule;
         } elseif ($infoTotalRev > 0 && $baseCostMitra > 0 && $infoTotalRev > $baseCostMitra) {
             $baseFeeRevenue = $infoTotalRev - $baseCostMitra;
-        } elseif ($revModuleSum > 0 && $baseCostMitra > 0 && $revModuleSum > $baseCostMitra) {
-            $baseFeeRevenue = $revModuleSum - $baseCostMitra;
         }
 
         $baseJasaRevenue = 0;
         if ($manualJasaSum > 0) {
             $baseJasaRevenue = $manualJasaSum;
-        } elseif ($jasaFromRevModule > 0) {
-            $baseJasaRevenue = $jasaFromRevModule;
         } elseif ($baseCostMitra > 0) {
             $baseJasaRevenue = $baseCostMitra;
         } elseif ($infoTotalRev > 0) {
             $baseJasaRevenue = max(0, $infoTotalRev - $baseFeeRevenue);
-        } elseif ($revModuleSum > 0) {
-            $baseJasaRevenue = max(0, $revModuleSum - $baseFeeRevenue);
         }
 
         $totalRev = $baseJasaRevenue + $baseFeeRevenue;
 
-        // Beban items
-        $feeJaminan = 0;
-        $adminJaminan = 0;
-        $carAssurance = 0;
-        $iuranJasa = 0;
-        $biayaPengawasan = 0;
-        $bopProject = 0;
-
-        foreach ($project->beban as $b) {
-            $name = strtolower($b->name);
-            $amt = (float) $b->amount;
-            if (str_contains($name, 'fee fasilitas')) $feeJaminan += $amt;
-            elseif (str_contains($name, 'admin')) $adminJaminan += $amt;
-            elseif (str_contains($name, 'car') || str_contains($name, 'assurance')) $carAssurance += $amt;
-            elseif (str_contains($name, 'iuran')) $iuranJasa += $amt;
-            elseif (str_contains($name, 'pengawasan')) $biayaPengawasan += $amt;
-            elseif (str_contains($name, 'bop')) $bopProject += $amt;
-        }
+        // Beban items (total per jenis dari baris cashflow yang sudah ada)
+        $feeJaminan = (float) $existing->sum('fee_jaminan');
+        $adminJaminan = (float) $existing->sum('admin_jaminan');
+        $carAssurance = (float) $existing->sum('car');
+        $iuranJasa = (float) $existing->sum('iuran_jasa');
+        $biayaPengawasan = (float) $existing->sum('biaya_pengawasan');
+        $bopProject = (float) $existing->sum('bop_project');
 
         // Global Rates
         $pphRate = (float) GlobalSetting::getValue('pph_rate', 2.65);
@@ -117,8 +88,8 @@ class CashflowCalculator
         $provisiRate = (float) GlobalSetting::getValue('provisi_rate', 1);
         $monthlyInterestRate = ($sukuBungaPertahun / 12) / 100;
 
-        // Loan Rate (1.65% of Cost Structure)
-        $loanRate = (float) ($info->loan_rate ?? 1.65);
+        // Loan Rate (default 1.65% of Biaya Mitra)
+        $loanRate = (float) ($project->assumption->loan_rate ?? 1.65);
         $loanBase = $baseCostMitra;
         $besarPinjamanTotal = $loanBase * ($loanRate / 100);
 
@@ -272,97 +243,10 @@ class CashflowCalculator
             ->where('month_index', '>', $durationMonths)
             ->delete();
 
-        // ── Auto-Sync Child Module Records from Cashflow Totals ────────
-        $cfCollection = ProjectCashflow::where('project_id', $project->id)->get();
-        $totalJasa = $cfCollection->sum('jasa_konstruksi');
-        $totalFeeGsd = $cfCollection->sum('management_fee');
-        $totalCostMitra = $cfCollection->sum('biaya_mitra');
-
-        // Sync Cost Structure
-        if ($totalCostMitra > 0 || ! optional($project->costStructure)->biaya_mitra_pelaksana) {
-            $project->costStructure()->updateOrCreate(
-                ['project_id' => $project->id],
-                ['biaya_mitra_pelaksana' => $totalCostMitra > 0 ? $totalCostMitra : (optional($project->costStructure)->biaya_mitra_pelaksana ?? 0)]
-            );
-        }
-
-        // Helper to identify standard auto-calculated items vs custom manual items
-        $isStandardItem = function($name) {
-            $n = strtolower(trim($name));
-            $standards = [
-                'pph', 'pph pasal 23', 'ppn keluaran', 'ppn masukan', 'kredit ppn',
-                'besar pinjaman', 'biaya provisi', 'bunga pinjaman',
-                'jasa pelaksanaan konstruksi', 'management fee gsd',
-                'fee fasilitas jaminan', 'admin fasilitas jaminan', 'car', 'assurance',
-                'iuran jasa', 'biaya pengawasan', 'bop project'
-            ];
-            foreach ($standards as $s) {
-                if (str_contains($n, $s)) return true;
-            }
-            return false;
-        };
-
-        // Sync Revenues (Preserve custom manual entries, replace standard auto entries)
-        if ($totalJasa > 0 || $totalFeeGsd > 0) {
-            ProjectRevenue::where('project_id', $project->id)->get()->each(function($r) use ($isStandardItem) {
-                if (! $r->is_manual || $isStandardItem($r->name)) $r->delete();
-            });
-            if ($totalJasa > 0) {
-                ProjectRevenue::create(['project_id' => $project->id, 'name' => 'Jasa Pelaksanaan Konstruksi', 'amount' => $totalJasa, 'is_manual' => 0]);
-            }
-            if ($totalFeeGsd > 0) {
-                ProjectRevenue::create(['project_id' => $project->id, 'name' => 'Management Fee GSD', 'amount' => $totalFeeGsd, 'is_manual' => 0]);
-            }
-        }
-
-        // Sync Beban (Preserve custom manual entries, replace standard auto entries)
-        $totFeeJam = $cfCollection->sum('fee_jaminan');
-        $totAdminJam = $cfCollection->sum('admin_jaminan');
-        $totCar = $cfCollection->sum('car');
-        $totIuran = $cfCollection->sum('iuran_jasa');
-        $totPengawasan = $cfCollection->sum('biaya_pengawasan');
-        $totBop = $cfCollection->sum('bop_project');
-
-        if (($totFeeJam + $totAdminJam + $totCar + $totIuran + $totPengawasan + $totBop) > 0) {
-            ProjectBeban::where('project_id', $project->id)->get()->each(function($b) use ($isStandardItem) {
-                if (! $b->is_manual || $isStandardItem($b->name)) $b->delete();
-            });
-            if ($totFeeJam > 0) ProjectBeban::create(['project_id' => $project->id, 'name' => 'Fee Fasilitas Jaminan', 'amount' => $totFeeJam, 'is_manual' => 0]);
-            if ($totAdminJam > 0) ProjectBeban::create(['project_id' => $project->id, 'name' => 'Admin Fasilitas Jaminan', 'amount' => $totAdminJam, 'is_manual' => 0]);
-            if ($totCar > 0) ProjectBeban::create(['project_id' => $project->id, 'name' => 'Construction Assurance Risk (CAR)', 'amount' => $totCar, 'is_manual' => 0]);
-            if ($totIuran > 0) ProjectBeban::create(['project_id' => $project->id, 'name' => 'Iuran Jasa Konstruksi', 'amount' => $totIuran, 'is_manual' => 0]);
-            if ($totPengawasan > 0) ProjectBeban::create(['project_id' => $project->id, 'name' => 'Biaya Pengawasan', 'amount' => $totPengawasan, 'is_manual' => 0]);
-            if ($totBop > 0) ProjectBeban::create(['project_id' => $project->id, 'name' => 'BOP Project', 'amount' => $totBop, 'is_manual' => 0]);
-        }
-
-        // Sync Pajak (Preserve custom manual entries, replace standard auto entries)
-        $totPph = $cfCollection->sum('pph');
-        $totPpnKel = $cfCollection->sum('ppn_keluaran');
-        $totPpnMas = $cfCollection->sum('ppn_masukan');
-        $totKreditPpn = $cfCollection->sum('kredit_ppn');
-
-        if (($totPph + $totPpnKel + $totPpnMas + $totKreditPpn) != 0) {
-            ProjectPajak::where('project_id', $project->id)->get()->each(function($p) use ($isStandardItem) {
-                if (! $p->is_manual || $isStandardItem($p->name)) $p->delete();
-            });
-            if ($totPph > 0) ProjectPajak::create(['project_id' => $project->id, 'name' => 'PPh Pasal 23', 'amount' => $totPph, 'is_manual' => 0]);
-            if ($totPpnKel > 0) ProjectPajak::create(['project_id' => $project->id, 'name' => 'PPN Keluaran', 'amount' => $totPpnKel, 'is_manual' => 0]);
-            if ($totPpnMas > 0) ProjectPajak::create(['project_id' => $project->id, 'name' => 'PPN Masukan', 'amount' => $totPpnMas, 'is_manual' => 0]);
-            if ($totKreditPpn != 0) ProjectPajak::create(['project_id' => $project->id, 'name' => 'Kredit PPN', 'amount' => $totKreditPpn, 'is_manual' => 0]);
-        }
-
-        // Sync Pinjaman (Preserve custom manual entries, replace standard auto entries)
-        $loanBase = $totalCostMitra;
-        $totBesarPinjaman = round($loanBase * ($loanRate / 100));
-        $totProvisi = $cfCollection->sum('biaya_provisi');
-        $totBunga = $cfCollection->sum('beban_bunga');
-        if (($totBesarPinjaman + $totProvisi + $totBunga) > 0) {
-            ProjectPinjaman::where('project_id', $project->id)->get()->each(function($p) use ($isStandardItem) {
-                if (! $p->is_manual || $isStandardItem($p->name)) $p->delete();
-            });
-            ProjectPinjaman::create(['project_id' => $project->id, 'name' => 'Besar Pinjaman', 'amount' => $totBesarPinjaman, 'is_manual' => 0]);
-            ProjectPinjaman::create(['project_id' => $project->id, 'name' => 'Biaya Provisi', 'amount' => $totProvisi, 'is_manual' => 0]);
-            ProjectPinjaman::create(['project_id' => $project->id, 'name' => 'Bunga Pinjaman (per bulan)', 'amount' => $totBunga, 'is_manual' => 0]);
+        // Sync Biaya Mitra Pelaksana (base value) dari total Biaya Mitra cashflow
+        $totalCostMitra = ProjectCashflow::where('project_id', $project->id)->sum('biaya_mitra');
+        if ($totalCostMitra > 0) {
+            $info->update(['biaya_mitra_pelaksana' => $totalCostMitra]);
         }
     }
 }

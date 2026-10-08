@@ -234,7 +234,7 @@
                             <div class="space-y-1 text-xs">
                                 <h4 class="font-bold text-slate-900 text-sm">Create a New Project</h4>
                                 <p class="text-slate-600 leading-relaxed">
-                                    Buka menu <strong>Profitability dan Proyek</strong> &rarr; Klik tombol <strong>"+ Buat Proyek Baru"</strong>. Masukkan nama proyek dan klik simpan. Sistem akan otomatis menyiapkan data pendukung (Informasi, Asumsi, Cost Structure, dan Cashflow).
+                                    Buka menu <strong>Profitability dan Proyek</strong> &rarr; Klik tombol <strong>"+ Buat Proyek Baru"</strong>. Masukkan nama proyek dan klik simpan. Sistem akan otomatis menyiapkan data pendukung (Informasi, Asumsi, dan Cashflow).
                                 </p>
                             </div>
                         </div>
@@ -260,13 +260,14 @@
                             <span class="w-7 h-7 rounded-full bg-primary-800 text-white font-bold text-xs flex items-center justify-center shrink-0">3</span>
                             <div class="space-y-2 text-xs flex-1">
                                 <h4 class="font-bold text-slate-900 text-sm">Fill in "2. Project Cashflow" Tab</h4>
-                                <p class="text-slate-600 leading-relaxed">Isi nilai-nilai pada tabel arus kas bulanan:</p>
+                                <p class="text-slate-600 leading-relaxed">Semua input profitability ada di tab ini. Isi panel parameter di bagian atas, lalu nilai-nilai pada tabel arus kas bulanan:</p>
                                 <ul class="list-disc list-inside space-y-1 text-slate-700 bg-white p-3.5 rounded-lg border border-slate-200">
+                                    <li><strong>Panel Parameter:</strong> Loan Rate (kosong = default 1.65%), Periode Pinjaman, Base Value (Total Revenue & Biaya Mitra Pelaksana), serta % Jaminan (Uang Muka, Penawaran, Pelaksanaan, Pemeliharaan).</li>
                                     <li><strong>TOP Pelanggan (%):</strong> Termin penerimaan pembayaran dari klien (total kumulatif 100%).</li>
                                     <li><strong>TOP Mitra Pelaksana (%):</strong> Termin pengeluaran biaya mitra (total kumulatif 100%).</li>
                                     <li><strong>Jasa Pelaksanaan Konstruksi & Management Fee:</strong> Pendapatan per bulan.</li>
                                     <li><strong>Biaya Mitra Pelaksana:</strong> Biaya riil mitra pelaksana di lapangan.</li>
-                                    <li><strong>Beban Lainnya:</strong> Fee/Admin Jaminan, CAR (Asuransi), Iuran Jasa, Biaya Pengawasan, dan BOP Project.</li>
+                                    <li><strong>Beban Lainnya:</strong> Fee/Admin Jaminan, CAR (Asuransi), Iuran Jasa, Biaya Pengawasan, dan BOP Project. Isi % TOP terlebih dahulu agar beban, pajak, dan pinjaman dihitung.</li>
                                 </ul>
                             </div>
                         </div>
@@ -407,8 +408,8 @@
                             <tbody class="divide-y divide-slate-200 text-slate-600">
                                 <tr>
                                     <td class="px-4 py-3 font-semibold text-slate-900">Besar Pinjaman</td>
-                                    <td class="px-4 py-3 font-mono bg-slate-50 text-slate-800">Cost Structure x 1.65%</td>
-                                    <td class="px-4 py-3">Default 1.65% dari total biaya mitra (bisa di-override manual).</td>
+                                    <td class="px-4 py-3 font-mono bg-slate-50 text-slate-800">Biaya Mitra × Loan Rate</td>
+                                    <td class="px-4 py-3">Loan Rate default 1.65% dari total biaya mitra (bisa diubah per proyek di tab Project Cashflow).</td>
                                 </tr>
                                 <tr>
                                     <td class="px-4 py-3 font-semibold text-slate-900">Biaya Provisi</td>

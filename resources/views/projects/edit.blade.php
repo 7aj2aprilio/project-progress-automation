@@ -57,11 +57,6 @@
                                 $tabs = [
                                     'informasi' => '1. Information & Assumptions',
                                     'cashflow' => '2. Project Cashflow (Main Input)',
-                                    'cost_beban' => '3. Cost & Expenses',
-                                    'revenue' => '4. Revenue',
-                                    'jaminan' => '5. Guarantee',
-                                    'pajak' => '6. Tax',
-                                    'pinjaman' => '7. Loan',
                                 ];
                             @endphp
                             @foreach($tabs as $key => $label)
@@ -78,7 +73,6 @@
                         @php
                             $info = $project->information;
                             $asumsi = $project->assumption;
-                            $cost = $project->costStructure;
                         @endphp
 
                         {{-- Tab 1: Project Information --}}
@@ -147,197 +141,7 @@
                             </div>
                         </div>
 
-                        {{-- Tab 2: Cost & Beban --}}
-                        <div x-show="activeTab === 'cost_beban'" x-cloak>
-                            <h3 class="text-lg font-semibold mb-4 text-slate-800">Cost Structure & Other Expenses</h3>
-                            
-                            {{-- Cost Mitra (Fixed) --}}
-                            <div class="mb-6 p-4 border border-slate-200 rounded-lg bg-slate-50">
-                                <h4 class="font-medium text-slate-900 mb-2">Main Cost</h4>
-                                <div>
-                                    <label class="block text-sm font-medium text-slate-700 mb-1">Implementing Partner Cost (Exclude VAT)</label>
-                                    <input type="number" name="cost_structure[biaya_mitra_pelaksana]" value="{{ old('cost_structure.biaya_mitra_pelaksana', $cost->biaya_mitra_pelaksana ? round($cost->biaya_mitra_pelaksana) : '') }}"
-                                           class="w-full rounded-lg border-slate-300 shadow-sm focus:border-primary-500 focus:ring-primary-500">
-                                    <p class="text-xs text-slate-500 mt-1">This value is used as the basis for automatic Loan calculation.</p>
-                                </div>
-                            </div>
-
-                            {{-- Beban Lainnya (Dynamic) --}}
-                            <div x-data="{ rows: {{ json_encode(old('beban', $project->beban->map(fn($b) => ['name' => $b->name, 'amount' => round($b->amount)])->toArray() ?: [['name' => '', 'amount' => '']])) }} }">
-                                <h4 class="font-medium text-slate-900 mb-2">Other Expenses (Dynamic)</h4>
-                                <template x-for="(row, index) in rows" :key="index">
-                                    <div class="flex gap-2 mb-2 items-start">
-                                        <div class="w-1/2">
-                                            <input type="text" x-model="row.name" :name="'beban['+index+'][name]'" placeholder="Expense Name (e.g., Supervision Cost)"
-                                                   class="w-full rounded-lg border-slate-300 shadow-sm focus:border-primary-500 focus:ring-primary-500">
-                                        </div>
-                                        <div class="w-1/2 flex gap-2">
-                                            <input type="number" x-model="row.amount" :name="'beban['+index+'][amount]'" placeholder="Nominal"
-                                                   class="w-full rounded-lg border-slate-300 shadow-sm focus:border-primary-500 focus:ring-primary-500">
-                                            <button type="button" @click="rows.splice(index, 1)" class="px-3 py-2 bg-red-100 text-red-600 rounded-md hover:bg-red-200">✕</button>
-                                        </div>
-                                    </div>
-                                </template>
-                                <button type="button" @click="rows.push({name: '', amount: ''})" class="mt-2 text-sm text-primary-600 hover:text-primary-800 font-medium">
-                                    + Add Expense
-                                </button>
-                            </div>
-                        </div>
-
-                        {{-- Tab 4: Revenue --}}
-                        <div x-show="activeTab === 'revenue'" x-cloak x-data="{ mode: '{{ $info->total_revenue && count($project->revenues) === 0 ? 'total' : 'rincian' }}' }">
-                            <h3 class="text-lg font-semibold mb-4 text-slate-800">Revenue Stream / Cash In</h3>
-                            
-                            <div class="flex gap-4 mb-4 border-b pb-4">
-                                <label class="inline-flex items-center">
-                                    <input type="radio" name="revenue_mode" x-model="mode" value="total" class="text-primary-600 border-slate-300 focus:ring-primary-500">
-                                    <span class="ml-2 text-sm text-gray-700">Direct Total Input</span>
-                                </label>
-                                <label class="inline-flex items-center">
-                                    <input type="radio" name="revenue_mode" x-model="mode" value="rincian" class="text-primary-600 border-slate-300 focus:ring-primary-500">
-                                    <span class="ml-2 text-sm text-gray-700">Detail Input</span>
-                                </label>
-                            </div>
-
-                            {{-- Total Input --}}
-                            <div x-show="mode === 'total'" class="mb-4">
-                                <label class="block text-sm font-medium text-slate-700 mb-1">Total Revenue</label>
-                                <input type="number" name="information[total_revenue]" value="{{ old('information.total_revenue', $info->total_revenue ? round($info->total_revenue) : '') }}"
-                                       class="w-full md:w-1/2 rounded-lg border-slate-300 shadow-sm focus:border-primary-500 focus:ring-primary-500">
-                            </div>
-
-                            {{-- Dynamic Rincian --}}
-                            <div x-show="mode === 'rincian'" x-data="{ rows: {{ json_encode(old('revenues', $project->revenues->map(fn($r) => ['name' => $r->name, 'amount' => round($r->amount)])->toArray() ?: [['name' => '', 'amount' => '']])) }} }">
-                                <template x-for="(row, index) in rows" :key="index">
-                                    <div class="flex gap-2 mb-2 items-start">
-                                        <div class="w-1/2">
-                                            <input type="text" x-model="row.name" :name="'revenues['+index+'][name]'" placeholder="Revenue Name (e.g., Construction Services)"
-                                                   class="w-full rounded-lg border-slate-300 shadow-sm focus:border-primary-500 focus:ring-primary-500">
-                                        </div>
-                                        <div class="w-1/2 flex gap-2">
-                                            <input type="number" x-model="row.amount" :name="'revenues['+index+'][amount]'" placeholder="Nominal"
-                                                   class="w-full rounded-lg border-slate-300 shadow-sm focus:border-primary-500 focus:ring-primary-500">
-                                            <button type="button" @click="rows.splice(index, 1)" class="px-3 py-2 bg-red-100 text-red-600 rounded-md hover:bg-red-200">✕</button>
-                                        </div>
-                                    </div>
-                                </template>
-                                <button type="button" @click="rows.push({name: '', amount: ''})" class="mt-2 text-sm text-primary-600 hover:text-primary-800 font-medium">
-                                    + Add Detail
-                                </button>
-                                <p class="text-xs text-slate-500 mt-2">If details are filled, the total revenue will be automatically summed from these details.</p>
-                            </div>
-                        </div>
-
-                        {{-- Tab 5: Jaminan --}}
-                        <div x-show="activeTab === 'jaminan'" x-cloak>
-                            <h3 class="text-lg font-semibold mb-4 text-slate-800">Guarantees</h3>
-                            <div x-data="{ rows: {{ json_encode(old('jaminan', $project->jaminan->map(fn($j) => ['name' => $j->name, 'percentage' => $j->percentage ? round($j->percentage, 2) : '', 'amount' => $j->amount ? round($j->amount) : ''])->toArray() ?: [
-                                ['name' => 'Advance Payment Guarantee', 'percentage' => '', 'amount' => ''],
-                                ['name' => 'Bid Bond', 'percentage' => '', 'amount' => ''],
-                                ['name' => 'Performance Bond', 'percentage' => '', 'amount' => ''],
-                                ['name' => 'Maintenance Bond', 'percentage' => '', 'amount' => '']
-                            ])) }} }">
-                                <template x-for="(row, index) in rows" :key="index">
-                                    <div class="grid grid-cols-1 md:grid-cols-12 gap-2 mb-2 items-start p-3 bg-slate-50 rounded-lg border">
-                                        <div class="md:col-span-4">
-                                            <label class="block text-xs text-slate-500 mb-1">Guarantee Name</label>
-                                            <input type="text" x-model="row.name" :name="'jaminan['+index+'][name]'" placeholder="Nama"
-                                                   class="w-full rounded-lg border-slate-300 shadow-sm focus:border-primary-500 focus:ring-primary-500">
-                                        </div>
-                                        <div class="md:col-span-3">
-                                            <label class="block text-xs text-slate-500 mb-1">Percentage (%)</label>
-                                            <input type="number" step="0.01" x-model="row.percentage" :name="'jaminan['+index+'][percentage]'" placeholder="%"
-                                                   class="w-full rounded-lg border-slate-300 shadow-sm focus:border-primary-500 focus:ring-primary-500">
-                                        </div>
-                                        <div class="md:col-span-4">
-                                            <label class="block text-xs text-slate-500 mb-1">Value (empty = calculate from %)</label>
-                                            <input type="number" x-model="row.amount" :name="'jaminan['+index+'][amount]'" placeholder="Nominal Override"
-                                                   class="w-full rounded-lg border-slate-300 shadow-sm focus:border-primary-500 focus:ring-primary-500">
-                                        </div>
-                                        <div class="md:col-span-1 flex items-end justify-center h-full pb-1">
-                                            <button type="button" @click="rows.splice(index, 1)" class="p-2 bg-red-100 text-red-600 rounded-md hover:bg-red-200">✕</button>
-                                        </div>
-                                    </div>
-                                </template>
-                                <button type="button" @click="rows.push({name: '', percentage: '', amount: ''})" class="mt-2 text-sm text-primary-600 hover:text-primary-800 font-medium">
-                                    + Add Guarantee
-                                </button>
-                            </div>
-                        </div>
-
-                        {{-- Tab 6: Pajak --}}
-                        <div x-show="activeTab === 'pajak'" x-cloak>
-                            <h3 class="text-lg font-semibold mb-4 text-slate-800">Taxation</h3>
-                            <p class="text-sm text-slate-500 mb-4">Use names containing "PPh", "Output VAT", or "Input VAT" to activate automatic calculations from Global Settings.</p>
-                            <div x-data="{ rows: {{ json_encode(old('pajak', $project->pajak->map(fn($p) => ['name' => $p->name, 'amount' => $p->amount ? round($p->amount) : ''])->toArray() ?: [
-                                ['name' => 'Income Tax Article 23', 'amount' => ''],
-                                ['name' => 'Output VAT', 'amount' => ''],
-                                ['name' => 'Input VAT', 'amount' => ''],
-                                ['name' => 'VAT Credit', 'amount' => '']
-                            ])) }} }">
-                                <template x-for="(row, index) in rows" :key="index">
-                                    <div class="flex gap-2 mb-2 items-start">
-                                        <div class="w-1/2">
-                                            <input type="text" x-model="row.name" :name="'pajak['+index+'][name]'" placeholder="Tax Name"
-                                                   class="w-full rounded-lg border-slate-300 shadow-sm focus:border-primary-500 focus:ring-primary-500">
-                                        </div>
-                                        <div class="w-1/2 flex gap-2">
-                                            <input type="number" x-model="row.amount" :name="'pajak['+index+'][amount]'" placeholder="Nominal Override (empty=auto)"
-                                                   class="w-full rounded-lg border-slate-300 shadow-sm focus:border-primary-500 focus:ring-primary-500">
-                                            <button type="button" @click="rows.splice(index, 1)" class="px-3 py-2 bg-red-100 text-red-600 rounded-md hover:bg-red-200">✕</button>
-                                        </div>
-                                    </div>
-                                </template>
-                                <button type="button" @click="rows.push({name: '', amount: ''})" class="mt-2 text-sm text-primary-600 hover:text-primary-800 font-medium">
-                                    + Add Tax
-                                </button>
-                            </div>
-                        </div>
-
-                        {{-- Tab 6: Pinjaman --}}
-                        <div x-show="activeTab === 'pinjaman'" x-cloak>
-                            <h3 class="text-lg font-semibold mb-4 text-slate-800">Pinjaman</h3>
-                            
-                            <div class="mb-6 bg-yellow-50 p-4 rounded-lg border border-yellow-200">
-                                <label class="block text-sm font-medium text-slate-700 mb-1">Project Specific Loan Rate (%)</label>
-                                <input type="number" step="0.01" name="information[loan_rate]" value="{{ old('information.loan_rate', $info->loan_rate ? round($info->loan_rate, 2) : '') }}"
-                                       placeholder="Example: 1.65"
-                                       class="w-full md:w-1/2 rounded-lg border-slate-300 shadow-sm focus:border-primary-500 focus:ring-primary-500">
-                                <p class="text-xs text-slate-500 mt-1">Used to calculate "Loan Amount" from Cost Structure. Empty = auto use default 1.65%.</p>
-                                
-                                <label class="block text-sm font-medium text-slate-700 mb-1 mt-4">Loan Period (Months)</label>
-                                <input type="number" step="1" name="assumption[periode_pinjaman]" value="{{ old('assumption.periode_pinjaman', $asumsi->periode_pinjaman ?? '') }}"
-                                       placeholder="Example: 12"
-                                       class="w-full md:w-1/2 rounded-lg border-slate-300 shadow-sm focus:border-primary-500 focus:ring-primary-500">
-                                <p class="text-xs text-slate-500 mt-1">Loan duration in months.</p>
-                            </div>
-
-                            <p class="text-sm text-slate-500 mb-4">Use names "Loan Amount", "Provision Fee", or "Loan Interest" to activate automatic calculations from Global Settings.</p>
-                            <div x-data="{ rows: {{ json_encode(old('pinjaman', $project->pinjaman->map(fn($p) => ['name' => $p->name, 'amount' => $p->amount ? round($p->amount) : ''])->toArray() ?: [
-                                ['name' => 'Loan Amount', 'amount' => ''],
-                                ['name' => 'Provision Fee', 'amount' => ''],
-                                ['name' => 'Loan Interest (per month)', 'amount' => '']
-                            ])) }} }">
-                                <template x-for="(row, index) in rows" :key="index">
-                                    <div class="flex gap-2 mb-2 items-start">
-                                        <div class="w-1/2">
-                                            <input type="text" x-model="row.name" :name="'pinjaman['+index+'][name]'" placeholder="Loan Component Name"
-                                                   class="w-full rounded-lg border-slate-300 shadow-sm focus:border-primary-500 focus:ring-primary-500">
-                                        </div>
-                                        <div class="w-1/2 flex gap-2">
-                                            <input type="number" x-model="row.amount" :name="'pinjaman['+index+'][amount]'" placeholder="Nominal Override (empty=auto)"
-                                                   class="w-full rounded-lg border-slate-300 shadow-sm focus:border-primary-500 focus:ring-primary-500">
-                                            <button type="button" @click="rows.splice(index, 1)" class="px-3 py-2 bg-red-100 text-red-600 rounded-md hover:bg-red-200">✕</button>
-                                        </div>
-                                    </div>
-                                </template>
-                                 <button type="button" @click="rows.push({name: '', amount: ''})" class="mt-2 text-sm text-primary-600 hover:text-primary-800 font-medium">
-                                     + Add Loan Component
-                                 </button>
-                             </div>
-                         </div>
-
-                        {{-- Tab 7: Cashflow Project --}}
+                        {{-- Tab 2: Cashflow Project --}}
                         <div x-show="activeTab === 'cashflow'" x-cloak>
                             <style>
                                 .table-cashflow-edit { border-spacing: 0; border-collapse: separate; }
@@ -364,8 +168,91 @@
                                 .table-cashflow-edit tr.bg-slate-100 td:not([colspan]):nth-child(2) { background-color: #f1f5f9; }
                             </style>
 
+                            {{-- Parameter Panel: Loan, Base Value, Guarantees --}}
+                            @php
+                                $inputClass = 'w-full rounded-lg border-slate-300 shadow-sm focus:border-primary-500 focus:ring-primary-500 text-sm';
+                                $jaminanFields = [
+                                    'jaminan_uang_muka_pct' => 'Advance Payment Guarantee',
+                                    'jaminan_penawaran_pct' => 'Bid Bond',
+                                    'jaminan_pelaksanaan_pct' => 'Performance Bond',
+                                    'jaminan_pemeliharaan_pct' => 'Maintenance Bond',
+                                ];
+                            @endphp
+                            <div class="mb-6 border border-slate-200 rounded-lg bg-slate-50 p-4 space-y-5">
+                                {{-- Loan --}}
+                                <div>
+                                    <h4 class="font-semibold text-slate-900 mb-2">Loan</h4>
+                                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                        <div>
+                                            <label class="block text-sm font-medium text-slate-700 mb-1">Loan Rate (%)</label>
+                                            <input type="number" step="0.01" min="0" max="100" name="assumption[loan_rate]"
+                                                   value="{{ old('assumption.loan_rate', ($asumsi && $asumsi->loan_rate !== null) ? round($asumsi->loan_rate, 2) : '') }}"
+                                                   placeholder="1.65" class="{{ $inputClass }}">
+                                            <p class="text-xs text-slate-500 mt-1">Loan Amount = Implementing Partner Cost × Loan Rate. Active rate: <strong>{{ round($project->loan_rate_aktif, 2) }}%</strong>. Empty = default 1.65%.</p>
+                                        </div>
+                                        <div>
+                                            <label class="block text-sm font-medium text-slate-700 mb-1">Loan Period (Months)</label>
+                                            <input type="number" step="1" min="0" name="assumption[periode_pinjaman]"
+                                                   value="{{ old('assumption.periode_pinjaman', $asumsi->periode_pinjaman ?? '') }}"
+                                                   placeholder="Example: 12" class="{{ $inputClass }}">
+                                            <p class="text-xs text-slate-500 mt-1">Loan duration in months.</p>
+                                        </div>
+                                    </div>
+                                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-3">
+                                        @foreach([
+                                            'Loan Amount' => $project->besar_pinjaman,
+                                            'Provision Fee' => $project->provisi,
+                                            'Loan Interest' => $project->bunga_pinjaman,
+                                        ] as $label => $value)
+                                            <div class="bg-white rounded-lg border border-slate-200 p-3">
+                                                <span class="text-xs font-medium text-slate-500 uppercase">{{ $label }}</span>
+                                                <p class="text-sm font-semibold text-slate-900 mt-1">Rp {{ number_format($value, 0, ',', '.') }}</p>
+                                            </div>
+                                        @endforeach
+                                    </div>
+                                </div>
+
+                                {{-- Base Value --}}
+                                <div class="pt-4 border-t border-slate-200">
+                                    <h4 class="font-semibold text-slate-900 mb-2">Base Value (basis for % TOP)</h4>
+                                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                        <div>
+                                            <label class="block text-sm font-medium text-slate-700 mb-1">Total Revenue</label>
+                                            <input type="number" name="information[total_revenue]"
+                                                   value="{{ old('information.total_revenue', $info->total_revenue ? round($info->total_revenue) : '') }}"
+                                                   class="{{ $inputClass }}">
+                                            <p class="text-xs text-slate-500 mt-1">Used as the revenue base for % TOP Customer while no monthly nominal is filled in.</p>
+                                        </div>
+                                        <div>
+                                            <label class="block text-sm font-medium text-slate-700 mb-1">Implementing Partner Cost (Exclude VAT)</label>
+                                            <input type="number" name="information[biaya_mitra_pelaksana]"
+                                                   value="{{ old('information.biaya_mitra_pelaksana', $info->biaya_mitra_pelaksana ? round($info->biaya_mitra_pelaksana) : '') }}"
+                                                   class="{{ $inputClass }}">
+                                            <p class="text-xs text-slate-500 mt-1">Used as the cost base for % TOP Partner and Loan. Once the cashflow has Implementing Partner Cost, this value is synchronized from its total.</p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                {{-- Guarantees --}}
+                                <div class="pt-4 border-t border-slate-200">
+                                    <h4 class="font-semibold text-slate-900 mb-2">Guarantees (% × Total Revenue)</h4>
+                                    <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                                        @foreach($jaminanFields as $field => $label)
+                                            <div>
+                                                <label class="block text-sm font-medium text-slate-700 mb-1">{{ $label }} (%)</label>
+                                                <input type="number" step="0.01" min="0" max="100" name="assumption[{{ $field }}]"
+                                                       value="{{ old('assumption.'.$field, ($asumsi && $asumsi->$field !== null) ? round($asumsi->$field, 2) : '') }}"
+                                                       placeholder="0" class="{{ $inputClass }}">
+                                                <p class="text-xs text-slate-500 mt-1">Rp {{ number_format($project->total_revenue * ((float) ($asumsi->$field ?? 0) / 100), 0, ',', '.') }}</p>
+                                            </div>
+                                        @endforeach
+                                    </div>
+                                </div>
+                            </div>
+
                             <h3 class="text-lg font-semibold mb-2 text-slate-800">Distribution % TOP Monthly Cashflow</h3>
                             <p class="text-xs text-slate-500 mb-4">Fill in the Term of Payment percentage (% TOP) of Customer and Partner per month. The system will calculate Cash In, Cash Out, and Project Feasibility automatically.</p>
+                            <p class="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 mb-4">Fill in % TOP first so that Other Expenses, Tax and Loan are calculated.</p>
                             
                             <div class="flex justify-end mb-3">
                                 <button type="button"

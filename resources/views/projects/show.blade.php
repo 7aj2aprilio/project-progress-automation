@@ -230,12 +230,7 @@
                         @php
                             $tabs = [
                                 'informasi' => '1. Information',
-                                'cost_beban' => '2. Cost & Expenses',
-                                'revenue' => '3. Revenue',
-                                'jaminan' => '4. Guarantees',
-                                'pajak' => '5. Taxes',
-                                'pinjaman' => '6. Loans',
-                                'cashflow' => '7. Project Cashflow',
+                                'cashflow' => '2. Project Cashflow',
                             ];
                         @endphp
                         @foreach($tabs as $key => $label)
@@ -251,7 +246,7 @@
                 {{-- Tab Content --}}
                 <div class="p-6">
                     @php $info = $project->information; @endphp
-                    @php $cost = $project->costStructure; @endphp
+                    @php $asumsi = $project->assumption; @endphp
 
                     {{-- Tab 1: Informasi Project --}}
                     <div x-show="activeTab === 'informasi'" x-cloak>
@@ -278,128 +273,7 @@
                         </div>
                     </div>
 
-                    {{-- Tab 2: Cost & Beban --}}
-                    <div x-show="activeTab === 'cost_beban'" x-cloak>
-                        <h3 class="text-lg font-semibold mb-4 text-slate-800">Cost Structure & Other Expenses</h3>
-                        <div class="space-y-4">
-                            <div class="bg-slate-50 rounded-lg p-4 border">
-                                <span class="text-xs font-medium text-slate-500 uppercase">Main Cost (Implementation Partner Cost)</span>
-                                <p class="text-lg text-slate-900 mt-1 font-semibold">Rp {{ number_format($cost->biaya_mitra_pelaksana ?? 0, 0, ',', '.') }}</p>
-                            </div>
-                            
-                            @if(count($project->beban) > 0)
-                                <h4 class="font-medium text-slate-700 mt-6 mb-2">Other Expenses Details</h4>
-                                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                    @foreach($project->beban as $b)
-                                        <div class="bg-slate-50 rounded-lg p-3 border-l-4 border-slate-300">
-                                            <span class="text-xs font-medium text-slate-500 uppercase">{{ $b->name }}</span>
-                                            <p class="text-sm text-slate-900 mt-1">Rp {{ number_format($b->amount ?? 0, 0, ',', '.') }}</p>
-                                        </div>
-                                    @endforeach
-                                </div>
-                            @else
-                                <p class="text-sm text-slate-500 italic">No other expenses.</p>
-                            @endif
-                        </div>
-                    </div>
-
-                    {{-- Tab 4: Revenue --}}
-                    <div x-show="activeTab === 'revenue'" x-cloak>
-                        <h3 class="text-lg font-semibold mb-4 text-slate-800">Revenue Stream / Cash In</h3>
-                        <div class="space-y-4">
-                            <div class="bg-primary-50 rounded-lg p-4 border border-primary-200">
-                                <span class="text-xs font-medium text-primary-600 uppercase">Total Revenue</span>
-                                <p class="text-xl text-primary-800 mt-1 font-bold">Rp {{ number_format($project->total_revenue, 0, ',', '.') }}</p>
-                            </div>
-
-                            @if(count($project->revenues) > 0)
-                                <h4 class="font-medium text-slate-700 mt-6 mb-2">Revenue Details</h4>
-                                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                    @foreach($project->revenues as $r)
-                                        <div class="bg-slate-50 rounded-lg p-3 border-l-4 border-primary-400">
-                                            <span class="text-xs font-medium text-slate-500 uppercase">{{ $r->name }}</span>
-                                            <p class="text-sm text-slate-900 mt-1">Rp {{ number_format($r->amount ?? 0, 0, ',', '.') }}</p>
-                                        </div>
-                                    @endforeach
-                                </div>
-                            @endif
-                        </div>
-                    </div>
-
-                    {{-- Tab 5: Jaminan --}}
-                    <div x-show="activeTab === 'jaminan'" x-cloak>
-                        <h3 class="text-lg font-semibold mb-4 text-slate-800">Guarantees</h3>
-                        @if(count($project->jaminan) > 0)
-                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                @foreach($project->jaminan as $j)
-                                    <div class="bg-slate-50 rounded-lg p-3 border">
-                                        <span class="text-xs font-medium text-slate-500 uppercase">{{ $j->name }}</span>
-                                        <p class="text-sm text-slate-900 mt-1 flex items-center justify-between">
-                                            <span>
-                                                @if($j->percentage) {{ round($j->percentage, 2) }}% → @endif
-                                                Rp {{ number_format($j->amount ?? 0, 0, ',', '.') }}
-                                            </span>
-                                            <span class="text-xs px-2 py-1 rounded {{ $j->is_manual ? 'bg-orange-100 text-orange-700' : 'bg-green-100 text-green-700' }}">
-                                                {{ $j->is_manual ? 'Manual' : 'Auto' }}
-                                            </span>
-                                        </p>
-                                    </div>
-                                @endforeach
-                            </div>
-                        @else
-                            <p class="text-sm text-slate-500 italic">No guarantees inputted.</p>
-                        @endif
-                    </div>
-
-                    {{-- Tab 6: Pajak --}}
-                    <div x-show="activeTab === 'pajak'" x-cloak>
-                        <h3 class="text-lg font-semibold mb-4 text-slate-800">Taxation</h3>
-                        @if(count($project->pajak) > 0)
-                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                @foreach($project->pajak as $p)
-                                    <div class="bg-slate-50 rounded-lg p-3 border">
-                                        <span class="text-xs font-medium text-slate-500 uppercase">{{ $p->name }}</span>
-                                        <p class="text-sm text-slate-900 mt-1 flex items-center justify-between">
-                                            <span>Rp {{ number_format($p->amount ?? 0, 0, ',', '.') }}</span>
-                                            <span class="text-xs px-2 py-1 rounded {{ $p->is_manual ? 'bg-orange-100 text-orange-700' : 'bg-green-100 text-green-700' }}">
-                                                {{ $p->is_manual ? 'Manual' : 'Auto' }}
-                                            </span>
-                                        </p>
-                                    </div>
-                                @endforeach
-                            </div>
-                        @else
-                            <p class="text-sm text-slate-500 italic">No taxes inputted.</p>
-                        @endif
-                    </div>
-
-                    {{-- Tab 6: Pinjaman --}}
-                    <div x-show="activeTab === 'pinjaman'" x-cloak>
-                        <h3 class="text-lg font-semibold mb-4 text-slate-800">Loans</h3>
-                        <div class="mb-6 bg-yellow-50 rounded-lg p-4 border border-yellow-200">
-                            <span class="text-xs font-medium text-slate-500 uppercase">Special Project Loan Rate</span>
-                            <p class="text-lg text-slate-900 mt-1 font-semibold">{{ $info->loan_rate ? round($info->loan_rate, 2) : '1.65 (default)' }}%</p>
-                        </div>
-                        @if(count($project->pinjaman) > 0)
-                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                @foreach($project->pinjaman as $p)
-                                    <div class="bg-slate-50 rounded-lg p-3 border">
-                                        <span class="text-xs font-medium text-slate-500 uppercase">{{ $p->name }}</span>
-                                        <p class="text-sm text-slate-900 mt-1 flex items-center justify-between">
-                                            <span>Rp {{ number_format($p->amount ?? 0, 0, ',', '.') }}</span>
-                                            <span class="text-xs px-2 py-1 rounded {{ $p->is_manual ? 'bg-orange-100 text-orange-700' : 'bg-green-100 text-green-700' }}">
-                                                {{ $p->is_manual ? 'Manual' : 'Auto' }}
-                                            </span>
-                                        </p>
-                                    </div>
-                                @endforeach
-                            </div>
-                        @else
-                            <p class="text-sm text-slate-500 italic">No loan components inputted.</p>
-                        @endif
-                    </div>
-
-                    {{-- Tab 7: Cashflow Project --}}
+                    {{-- Tab 2: Cashflow Project --}}
                     <div x-show="activeTab === 'cashflow'" x-cloak>
                         <style>
                             .table-cashflow { border-spacing: 0; border-collapse: separate; }
@@ -425,6 +299,38 @@
                             .table-cashflow tr.bg-slate-100 td:not([colspan]):nth-child(1) { background-color: #f1f5f9; }
                             .table-cashflow tr.bg-slate-100 td:not([colspan]):nth-child(2) { background-color: #f1f5f9; }
                         </style>
+
+                        {{-- Parameter Panel: Loan, Base Value, Guarantees (read-only) --}}
+                        <div class="mb-6 border border-slate-200 rounded-lg bg-slate-50 p-4 space-y-5">
+                            @foreach([
+                                'Loan' => [
+                                    'Loan Rate' => round($project->loan_rate_aktif, 2) . '%' . (($asumsi && $asumsi->loan_rate !== null) ? '' : ' (default)'),
+                                    'Loan Period' => ($asumsi->periode_pinjaman ?? '-') . ' months',
+                                    'Loan Amount' => 'Rp ' . number_format($project->besar_pinjaman, 0, ',', '.'),
+                                    'Provision Fee' => 'Rp ' . number_format($project->provisi, 0, ',', '.'),
+                                    'Loan Interest' => 'Rp ' . number_format($project->bunga_pinjaman, 0, ',', '.'),
+                                ],
+                                'Base Value (basis for % TOP)' => [
+                                    'Total Revenue' => 'Rp ' . number_format($info->total_revenue ?? 0, 0, ',', '.'),
+                                    'Implementation Partner Cost (Exclude PPN)' => 'Rp ' . number_format($info->biaya_mitra_pelaksana ?? 0, 0, ',', '.'),
+                                ],
+                                'Guarantees (% × Total Revenue)' => collect($project->jaminan_items)->mapWithKeys(fn ($j) => [
+                                    $j['name'] => round($j['percentage'], 2) . '% → Rp ' . number_format($j['amount'], 0, ',', '.'),
+                                ])->all(),
+                            ] as $section => $items)
+                                <div class="{{ $loop->first ? '' : 'pt-4 border-t border-slate-200' }}">
+                                    <h4 class="font-semibold text-slate-900 mb-2">{{ $section }}</h4>
+                                    <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-3">
+                                        @foreach($items as $label => $value)
+                                            <div class="bg-white rounded-lg border border-slate-200 p-3">
+                                                <span class="text-xs font-medium text-slate-500 uppercase">{{ $label }}</span>
+                                                <p class="text-sm font-semibold text-slate-900 mt-1">{{ $value }}</p>
+                                            </div>
+                                        @endforeach
+                                    </div>
+                                </div>
+                            @endforeach
+                        </div>
 
                         <div class="flex items-center justify-between mb-4">
                             <div>

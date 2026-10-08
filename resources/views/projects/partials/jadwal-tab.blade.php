@@ -199,7 +199,7 @@
                         @foreach($workItems as $main)
                             {{-- Main Work (NOT clickable) --}}
                             <tr class="bg-slate-50 group/row">
-                                <td class="px-4 py-2 whitespace-nowrap text-sm font-bold text-slate-800 border-r border-slate-200 sticky left-0 bg-slate-50 z-10">
+                                <td class="px-4 py-2 text-sm font-bold text-slate-800 border-r border-slate-200 sticky left-0 bg-slate-50 z-10">
                                     {{ $main->name }}
                                 </td>
                                 <td class="px-2 py-2 text-center text-xs font-bold text-slate-700 border-r border-slate-200">
@@ -220,7 +220,7 @@
                                 @if($sub->type === 'sub')
                                     {{-- Sub Work (NOT clickable) --}}
                                     <tr class="bg-white group/row">
-                                        <td class="px-4 py-2 pl-8 whitespace-nowrap text-sm font-semibold text-slate-700 border-r border-slate-200 sticky left-0 bg-white z-10">
+                                        <td class="px-4 py-2 pl-8 text-sm font-semibold text-slate-700 border-r border-slate-200 sticky left-0 bg-white z-10">
                                             {{ $sub->name }}
                                         </td>
                                         <td class="px-2 py-2 text-center text-xs font-semibold text-slate-600 border-r border-slate-200">
@@ -240,7 +240,7 @@
                                     @foreach($sub->children as $item)
                                         {{-- Item Work (CLICKABLE) --}}
                                         <tr class="bg-white hover:bg-slate-50 group/row">
-                                            <td class="px-4 py-2 pl-12 whitespace-nowrap text-sm text-slate-600 border-r border-slate-200 sticky left-0 bg-white group-hover/row:bg-slate-50 z-10">
+                                            <td class="px-4 py-2 pl-12 text-sm text-slate-600 border-r border-slate-200 sticky left-0 bg-white group-hover/row:bg-slate-50 z-10">
                                                 - {{ $item->name }}
                                             </td>
                                             <td class="px-2 py-2 text-center text-xs text-slate-500 border-r border-slate-200">
@@ -263,7 +263,7 @@
                                 @else
                                     {{-- Direct Item Work (CLICKABLE) --}}
                                     <tr class="bg-white hover:bg-slate-50 group/row">
-                                        <td class="px-4 py-2 pl-8 whitespace-nowrap text-sm text-slate-600 border-r border-slate-200 sticky left-0 bg-white group-hover/row:bg-slate-50 z-10">
+                                        <td class="px-4 py-2 pl-8 text-sm text-slate-600 border-r border-slate-200 sticky left-0 bg-white group-hover/row:bg-slate-50 z-10">
                                             - {{ $sub->name }}
                                         </td>
                                         <td class="px-2 py-2 text-center text-xs text-slate-500 border-r border-slate-200">

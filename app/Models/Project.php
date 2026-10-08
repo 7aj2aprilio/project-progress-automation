@@ -33,37 +33,7 @@ class Project extends Model
         return $this->hasOne(Assumption::class);
     }
 
-    public function costStructure(): HasOne
-    {
-        return $this->hasOne(CostStructure::class);
-    }
-
     // ── Dynamic Modules (1:N) ──────
-
-    public function beban(): HasMany
-    {
-        return $this->hasMany(ProjectBeban::class);
-    }
-
-    public function jaminan(): HasMany
-    {
-        return $this->hasMany(ProjectJaminan::class);
-    }
-
-    public function revenues(): HasMany
-    {
-        return $this->hasMany(ProjectRevenue::class);
-    }
-
-    public function pajak(): HasMany
-    {
-        return $this->hasMany(ProjectPajak::class);
-    }
-
-    public function pinjaman()
-    {
-        return $this->hasMany(ProjectPinjaman::class);
-    }
 
     public function workItems()
     {
@@ -95,18 +65,26 @@ class Project extends Model
         return $this->hasMany(TimeSchedulePlan::class);
     }
 
-    // ── Computed Helpers ──────────────────────────────
-
     // ── Computed Helpers (Derived from CASHFLOW PROJECT as Primary Source) ────
+
+    /**
+     * True jika cashflow sudah punya cash in. Jika belum, angka ringkasan dihitung
+     * dari base value (Total Revenue & Biaya Mitra Pelaksana) dengan rumus yang sama.
+     */
+    protected function hasCashflowRevenue(): bool
+    {
+        return $this->cashflows()->count() > 0 && $this->cashflows()->sum('cash_in') > 0;
+    }
+
+    protected function baseBiayaMitra(): float
+    {
+        return (float) ($this->information->biaya_mitra_pelaksana ?? 0);
+    }
 
     public function getTotalRevenueAttribute(): float
     {
         if ($this->cashflows()->count() > 0 && ($cfSum = (float) $this->cashflows()->sum('cash_in')) > 0) {
             return $cfSum;
-        }
-
-        if ($this->revenues()->count() > 0) {
-            return (float) $this->revenues()->sum('amount');
         }
 
         $info = $this->information;
@@ -123,10 +101,7 @@ class Project extends Model
             return $cfSum;
         }
 
-        $costMitra = $this->costStructure->biaya_mitra_pelaksana ?? 0;
-        $totalBeban = $this->beban()->sum('amount');
-
-        return (float) ($costMitra + $totalBeban);
+        return $this->baseBiayaMitra();
     }
 
     // Aliased to Gross Margin for backward compatibility
@@ -139,7 +114,7 @@ class Project extends Model
 
     public function getGrossMarginAttribute(): float
     {
-        if ($this->cashflows()->count() > 0 && $this->cashflows()->sum('cash_in') > 0) {
+        if ($this->hasCashflowRevenue()) {
             return (float) $this->cashflows()->sum('gross_margin');
         }
 
@@ -154,15 +129,13 @@ class Project extends Model
 
     public function getTotalPphAttribute(): float
     {
-        if ($this->cashflows()->count() > 0 && $this->cashflows()->sum('cash_in') > 0) {
+        if ($this->hasCashflowRevenue()) {
             return (float) $this->cashflows()->sum('pph');
         }
 
-        return (float) $this->pajak()
-            ->where(function($query) {
-                $query->where('name', 'like', '%PPh%')
-                      ->orWhere('name', 'like', '%Pasal 23%');
-            })->sum('amount');
+        $pphRate = (float) GlobalSetting::getValue('pph_rate', 2.65);
+
+        return (float) round($this->total_revenue * ($pphRate / 100));
     }
 
     public function getGrossMarginPphAttribute(): float
@@ -176,24 +149,44 @@ class Project extends Model
         return ($this->gross_margin_pph / $this->total_revenue) * 100;
     }
 
+    // Loan rate per project, defaults to 1.65% if not set
+    public function getLoanRateAktifAttribute(): float
+    {
+        return (float) ($this->assumption->loan_rate ?? 1.65);
+    }
+
+    // Besar Pinjaman = Biaya Mitra × loan rate
+    public function getBesarPinjamanAttribute(): float
+    {
+        $costMitra = (float) $this->cashflows()->sum('biaya_mitra');
+        if ($costMitra <= 0) {
+            $costMitra = $this->baseBiayaMitra();
+        }
+
+        return (float) round($costMitra * ($this->loan_rate_aktif / 100));
+    }
+
     public function getProvisiAttribute(): float
     {
-        if ($this->cashflows()->count() > 0 && $this->cashflows()->sum('cash_in') > 0) {
+        if ($this->hasCashflowRevenue()) {
             return (float) $this->cashflows()->sum('biaya_provisi');
         }
 
-        return (float) $this->pinjaman()
-            ->where('name', 'like', '%Provisi%')->sum('amount');
+        $provisiRate = (float) GlobalSetting::getValue('provisi_rate', 1);
+
+        return (float) round($this->besar_pinjaman * ($provisiRate / 100));
     }
 
     public function getBungaPinjamanAttribute(): float
     {
-        if ($this->cashflows()->count() > 0 && $this->cashflows()->sum('cash_in') > 0) {
+        if ($this->hasCashflowRevenue()) {
             return (float) $this->cashflows()->sum('beban_bunga');
         }
 
-        return (float) $this->pinjaman()
-            ->where('name', 'like', '%Bunga%')->sum('amount');
+        $sukuBungaPertahun = (float) GlobalSetting::getValue('suku_bunga_pertahun', 10.89);
+        $monthlyRate = ($sukuBungaPertahun / 12) / 100;
+
+        return (float) round($monthlyRate * 1 * $this->besar_pinjaman);
     }
 
     public function getNetIncomeAttribute(): float
@@ -207,15 +200,27 @@ class Project extends Model
         return ($this->net_income / $this->total_revenue) * 100;
     }
 
+    public function getPpnKeluaranAttribute(): float
+    {
+        if ($this->hasCashflowRevenue()) {
+            return (float) $this->cashflows()->sum('ppn_keluaran');
+        }
+
+        $ppnRate = (float) GlobalSetting::getValue('ppn_rate', 12);
+
+        return (float) round((11 / 12) * ($ppnRate / 100) * $this->total_revenue);
+    }
+
     public function getKreditPpnAttribute(): float
     {
-        if ($this->cashflows()->count() > 0 && $this->cashflows()->sum('cash_in') > 0) {
+        if ($this->hasCashflowRevenue()) {
             return (float) $this->cashflows()->sum('kredit_ppn');
         }
 
-        $ppnKeluaran = (float) $this->pajak()->where('name', 'like', '%Keluaran%')->sum('amount');
-        $ppnMasukan = (float) $this->pajak()->where('name', 'like', '%Masukan%')->sum('amount');
-        return $ppnKeluaran - $ppnMasukan;
+        $ppnRate = (float) GlobalSetting::getValue('ppn_rate', 12);
+        $ppnMasukan = round((11 / 12) * ($ppnRate / 100) * $this->baseBiayaMitra());
+
+        return $this->ppn_keluaran - $ppnMasukan;
     }
 
     public function getNetCashFlowAttribute(): float
@@ -225,8 +230,29 @@ class Project extends Model
 
     public function getRevenueInclPpnAttribute(): float
     {
-        $ppnKeluaran = $this->cashflows()->count() > 0 ? (float) $this->cashflows()->sum('ppn_keluaran') : (float) $this->pajak()->where('name', 'like', '%Keluaran%')->sum('amount');
-        return $this->total_revenue + $ppnKeluaran;
+        return $this->total_revenue + (float) $this->cashflows()->sum('ppn_keluaran');
+    }
+
+    /**
+     * 4 jaminan tetap: nilai = Total Revenue × %.
+     */
+    public function getJaminanItemsAttribute(): array
+    {
+        $asumsi = $this->assumption;
+        $totalRevenue = $this->total_revenue;
+
+        $items = [
+            'Jaminan Uang Muka' => $asumsi->jaminan_uang_muka_pct ?? null,
+            'Jaminan Penawaran' => $asumsi->jaminan_penawaran_pct ?? null,
+            'Jaminan Pelaksanaan' => $asumsi->jaminan_pelaksanaan_pct ?? null,
+            'Jaminan Pemeliharaan' => $asumsi->jaminan_pemeliharaan_pct ?? null,
+        ];
+
+        return collect($items)->map(fn ($pct, $name) => [
+            'name' => $name,
+            'percentage' => (float) $pct,
+            'amount' => $totalRevenue * ((float) $pct / 100),
+        ])->values()->all();
     }
 
     public function getHasCfNegatifAttribute(): bool

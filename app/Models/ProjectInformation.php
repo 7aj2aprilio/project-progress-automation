@@ -25,6 +25,8 @@ class ProjectInformation extends Model
         'tipe_bangunan',
         'top_pembayaran_mitra',
         'top_pembayaran_pelanggan',
+        'total_revenue',
+        'biaya_mitra_pelaksana',
     ];
 
     protected function casts(): array

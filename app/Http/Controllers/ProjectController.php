@@ -34,7 +34,6 @@ class ProjectController extends Controller
         // Create empty fixed child records
         $project->information()->create(['project_id' => $project->id]);
         $project->assumption()->create(['project_id' => $project->id]);
-        $project->costStructure()->create(['project_id' => $project->id]);
 
         // Auto-generate initial cashflow schedule rows
         $this->calculator->calculate($project);
@@ -45,10 +44,7 @@ class ProjectController extends Controller
 
     public function show(Project $project)
     {
-        $project->load([
-            'information', 'assumption', 'costStructure',
-            'beban', 'jaminan', 'revenues', 'pajak', 'pinjaman', 'cashflows'
-        ]);
+        $project->load(['information', 'assumption', 'cashflows']);
 
         if ($project->cashflows->count() === 0) {
             $this->calculator->calculate($project);
@@ -60,10 +56,7 @@ class ProjectController extends Controller
 
     public function exportCashflow(Project $project)
     {
-        $project->load([
-            'information', 'assumption', 'costStructure',
-            'beban', 'jaminan', 'revenues', 'pajak', 'pinjaman', 'cashflows'
-        ]);
+        $project->load(['information', 'assumption', 'cashflows']);
 
         if ($project->cashflows->count() === 0) {
             $this->calculator->calculate($project);
@@ -78,10 +71,7 @@ class ProjectController extends Controller
 
     public function exportProfitability(Request $request, Project $project)
     {
-        $project->load([
-            'information', 'assumption', 'costStructure',
-            'beban', 'jaminan', 'revenues', 'pajak', 'pinjaman', 'cashflows'
-        ]);
+        $project->load(['information', 'assumption', 'cashflows']);
 
         if ($project->cashflows->count() === 0) {
             $this->calculator->calculate($project);
@@ -113,10 +103,7 @@ class ProjectController extends Controller
 
     public function edit(Project $project)
     {
-        $project->load([
-            'information', 'assumption', 'costStructure',
-            'beban', 'jaminan', 'revenues', 'pajak', 'pinjaman', 'cashflows'
-        ]);
+        $project->load(['information', 'assumption', 'cashflows']);
 
         if ($project->cashflows->count() === 0) {
             $this->calculator->calculate($project);
@@ -131,109 +118,23 @@ class ProjectController extends Controller
         $request->validate([
             'name' => 'required|string|max:255',
             'status' => 'required|in:draft,active,completed',
+            'information.total_revenue' => 'nullable|numeric|min:0',
+            'information.biaya_mitra_pelaksana' => 'nullable|numeric|min:0',
+            'assumption.loan_rate' => 'nullable|numeric|min:0|max:100',
+            'assumption.periode_pinjaman' => 'nullable|integer|min:0',
+            'assumption.jaminan_uang_muka_pct' => 'nullable|numeric|min:0|max:100',
+            'assumption.jaminan_penawaran_pct' => 'nullable|numeric|min:0|max:100',
+            'assumption.jaminan_pelaksanaan_pct' => 'nullable|numeric|min:0|max:100',
+            'assumption.jaminan_pemeliharaan_pct' => 'nullable|numeric|min:0|max:100',
         ]);
 
         DB::transaction(function () use ($request, $project) {
             $project->update($request->only('name', 'status'));
 
             // ── Fixed Modules ────────────
-            $infoData = $request->input('information', []);
-            if ($request->input('revenue_mode') === 'rincian') {
-                $infoData['total_revenue'] = null;
-            }
-            $project->information()->updateOrCreate(['project_id' => $project->id], $infoData);
-            
+            // Loan rate kosong disimpan null = default 1.65%
+            $project->information()->updateOrCreate(['project_id' => $project->id], $request->input('information', []));
             $project->assumption()->updateOrCreate(['project_id' => $project->id], $request->input('assumption', []));
-            $project->costStructure()->updateOrCreate(['project_id' => $project->id], $request->input('cost_structure', []));
-
-            // Helper to check standard auto item names
-            $isStandard = function($name) {
-                $n = strtolower(trim($name));
-                $standards = [
-                    'pph', 'pph pasal 23', 'ppn keluaran', 'ppn masukan', 'kredit ppn',
-                    'besar pinjaman', 'biaya provisi', 'bunga pinjaman',
-                    'jasa pelaksanaan konstruksi', 'management fee gsd',
-                    'fee fasilitas jaminan', 'admin fasilitas jaminan', 'car', 'assurance',
-                    'iuran jasa', 'biaya pengawasan', 'bop project'
-                ];
-                foreach ($standards as $s) {
-                    if (str_contains($n, $s)) return true;
-                }
-                return false;
-            };
-
-            // ── Dynamic Modules ────────────
-            
-            // Beban
-            $project->beban()->delete();
-            $bebanData = $request->input('beban', []);
-            foreach ($bebanData as $b) {
-                if (!empty($b['name'])) {
-                    $project->beban()->create([
-                        'name' => $b['name'],
-                        'amount' => $b['amount'] ?: 0,
-                        'is_manual' => !$isStandard($b['name']),
-                    ]);
-                }
-            }
-
-            // Jaminan
-            $project->jaminan()->delete();
-            $jaminanData = $request->input('jaminan', []);
-            foreach ($jaminanData as $j) {
-                if (!empty($j['name'])) {
-                    $isManual = !empty($j['amount']);
-                    $project->jaminan()->create([
-                        'name' => $j['name'],
-                        'percentage' => $j['percentage'] ?: null,
-                        'amount' => $j['amount'] ?: null,
-                        'is_manual' => $isManual,
-                    ]);
-                }
-            }
-
-            // Revenues
-            if ($request->has('revenues') || $request->input('revenue_mode') === 'total') {
-                $project->revenues()->delete();
-                if ($request->input('revenue_mode') !== 'total') {
-                    $revenueData = $request->input('revenues', []);
-                    foreach ($revenueData as $r) {
-                        if (!empty($r['name'])) {
-                            $project->revenues()->create([
-                                'name' => $r['name'],
-                                'amount' => $r['amount'] ?: 0,
-                                'is_manual' => 1,
-                            ]);
-                        }
-                    }
-                }
-            }
-
-            // Pajak
-            $project->pajak()->delete();
-            $pajakData = $request->input('pajak', []);
-            foreach ($pajakData as $p) {
-                if (!empty($p['name'])) {
-                    $project->pajak()->create([
-                        'name' => $p['name'],
-                        'amount' => $p['amount'] ?: null,
-                        'is_manual' => !$isStandard($p['name']),
-                    ]);
-                }
-            }
-
-            // Pinjaman
-            $project->pinjaman()->delete();
-            $pinjamanData = $request->input('pinjaman', []);
-            foreach ($pinjamanData as $p) {
-                if (!empty($p['name'])) {
-                    $project->pinjaman()->create([
-                        'name' => $p['name'],
-                        'amount' => $p['amount'] ?: null,
-                        'is_manual' => !$isStandard($p['name']),
-                    ]);
-                }
-            }
 
             // Cashflows input
             $cashflowInputs = $request->input('cashflows', []);
@@ -313,12 +214,6 @@ class ProjectController extends Controller
         DB::transaction(function () use ($project) {
             // Delete all cashflow rows
             $project->cashflows()->delete();
-
-            // Delete auto-synced child module records (only non-manual entries)
-            $project->revenues()->where('is_manual', 0)->delete();
-            $project->beban()->where('is_manual', 0)->delete();
-            $project->pajak()->where('is_manual', 0)->delete();
-            $project->pinjaman()->where('is_manual', 0)->delete();
         });
 
         // Re-generate fresh cashflow from base data

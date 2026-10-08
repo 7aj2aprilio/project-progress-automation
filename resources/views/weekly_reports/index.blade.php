@@ -23,6 +23,29 @@
                         </div>
                     </div>
                     
+                    @if(auth()->user()->canEdit())
+                        <form action="{{ route('boq-import.upload-new') }}" method="POST" enctype="multipart/form-data" x-ref="boqImportForm"
+                              class="flex flex-wrap items-center justify-between gap-3 mb-6 px-4 py-3 bg-emerald-50 border border-emerald-200 rounded-lg">
+                            @csrf
+                            <p class="text-sm text-emerald-900">Upload Excel BoQ / RAB. Tiap pekerjaan di file jadi 1 proyek baru beserta BoQ-nya.</p>
+                            <input type="file" name="file" accept=".xlsx,.xls" class="hidden" x-ref="boqImportFile" @change="$refs.boqImportForm.submit()">
+                            <button type="button" @click="$refs.boqImportFile.click()" class="px-4 py-2 bg-emerald-600 text-white rounded-lg text-sm font-semibold hover:bg-emerald-700">
+                                Import Projects from Excel
+                            </button>
+                        </form>
+                    @endif
+
+                    @if(session('success'))
+                        <div class="mb-4 px-4 py-3 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-lg text-sm">
+                            {{ session('success') }}
+                        </div>
+                    @endif
+                    @if(session('error') || $errors->has('file'))
+                        <div class="mb-4 px-4 py-3 bg-red-50 border border-red-200 text-red-800 rounded-lg text-sm">
+                            {{ session('error') ?? $errors->first('file') }}
+                        </div>
+                    @endif
+
                     <div class="flex flex-col space-y-4">
                         @forelse($projects as $project)
                             <a href="{{ route('weekly-reports.project-dashboard', $project) }}" 
