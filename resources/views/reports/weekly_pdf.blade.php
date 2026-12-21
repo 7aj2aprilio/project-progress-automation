@@ -517,71 +517,7 @@
     <div class="page-break"></div>
 
     <!-- PAGE 5: VISUAL -->
-    @php
-        $visualsList = $weeklyReport->visuals()->orderBy('position')->get();
-        $visualChunks = $visualsList->chunk(8);
-        if ($visualChunks->isEmpty()) {
-            $visualChunks = collect([collect([])]); // Ensure at least one page if no visuals
-        }
-    @endphp
-
-    @foreach($visualChunks as $pageIndex => $chunk)
-        @if($pageIndex > 0)
-            <div class="page-break"></div>
-        @endif
-        <div>
-            <table class="header-info" style="border: 1px solid black; width: 100%; margin-bottom: 20px;">
-                <tr>
-                    <td colspan="4" class="text-center font-bold" style="border: 1px solid black; font-size: 14px;">VISUAL REPORT {{ $pageIndex > 0 ? '(Continued ' . $pageIndex . ')' : '' }}</td>
-                </tr>
-                <tr>
-                    <td colspan="2" style="border: 1px solid black; font-weight: bold;">
-                        {{ strtoupper($project->name) }}
-                    </td>
-                    <td style="border: 1px solid black; width: 15%;">WEEK :</td>
-                    <td style="border: 1px solid black; width: 15%; text-align: center; font-weight: bold;">{{ $weeklyReport->week_number }}</td>
-                </tr>
-                <tr>
-                    <td style="width: 15%;">LOCATION</td>
-                    <td>: {{ $project->information->lokasi_project ?? '-' }}</td>
-                    <td colspan="2" rowspan="2" style="border: 1px solid black;">
-                        {{ $weeklyReport->start_date->format('d F Y') }}<br>
-                        {{ $weeklyReport->end_date->format('d F Y') }}
-                    </td>
-                </tr>
-                <tr>
-                    <td>YEAR</td>
-                    <td>: {{ $weeklyReport->start_date->format('Y') }}</td>
-                </tr>
-            </table>
-
-            <!-- Visual Grid 4x2 (Dynamic) -->
-            <table style="border: none; width: 100%;">
-                @php $rows = $chunk->chunk(2); @endphp
-                @foreach($rows as $row)
-                    <tr>
-                        @foreach($row as $v)
-                            <td style="border: none; padding: 5px; width: 50%; text-align: center; vertical-align: top;">
-                                <div style="border: 2px solid black; padding: 5px;">
-                                    <div style="height: 180px; text-align: center;">
-                                        @if($v->image_path && file_exists(public_path($v->image_path)))
-                                            <img src="{{ public_path($v->image_path) }}" style="max-width: 100%; max-height: 180px; object-fit: contain;">
-                                        @endif
-                                    </div>
-                                    <div style="margin-top: 5px; font-weight: bold; font-size: 10px; min-height: 15px;">
-                                        {{ $v->title }}
-                                    </div>
-                                </div>
-                            </td>
-                        @endforeach
-                        @if($row->count() == 1)
-                            <td style="border: none; padding: 5px; width: 50%;"></td>
-                        @endif
-                    </tr>
-                @endforeach
-            </table>
-        </div>
-    @endforeach
+    @include('reports.partials.visual_pages')
 
 </body>
 </html>

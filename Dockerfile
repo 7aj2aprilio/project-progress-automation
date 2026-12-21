@@ -43,6 +43,7 @@ RUN docker-php-ext-configure gd --with-freetype --with-jpeg --with-webp \
         pcntl \
         bcmath \
         gd \
+        exif \
         zip \
         opcache
 
@@ -65,16 +66,18 @@ RUN { \
     echo 'max_input_time=600'; \
     } > /usr/local/etc/php/conf.d/custom.ini
 
-# Configure Apache DocumentRoot
+# Configure Apache DocumentRoot & AllowOverride for Laravel .htaccess
 ENV APACHE_DOCUMENT_ROOT=/var/www/html/public
 RUN sed -ri -e 's!/var/www/html!${APACHE_DOCUMENT_ROOT}!g' /etc/apache2/sites-available/*.conf \
-    && sed -ri -e 's!/var/www/!${APACHE_DOCUMENT_ROOT}!g' /etc/apache2/apache2.conf /etc/apache2/conf-available/*.conf
+    && sed -ri -e 's!/var/www/!${APACHE_DOCUMENT_ROOT}!g' /etc/apache2/apache2.conf /etc/apache2/conf-available/*.conf \
+    && printf '<Directory %s>\n    AllowOverride All\n    Require all granted\n</Directory>\n' "${APACHE_DOCUMENT_ROOT}" > /etc/apache2/conf-available/laravel.conf \
+    && a2enconf laravel
 
 # Enable Apache modules
 RUN a2enmod rewrite headers
 
 # Get Composer
-COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
+COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
 # Set working directory
 WORKDIR /var/www/html
@@ -86,29 +89,32 @@ RUN composer install --optimize-autoloader --no-dev --no-scripts --no-interactio
 # Copy entire project
 COPY . .
 
-# Re-run composer scripts (post-autoload-dump etc.)
-RUN composer dump-autoload --optimize
+# Create required Laravel & upload directories before package discovery
+RUN rm -f bootstrap/cache/*.php \
+    && mkdir -p storage/framework/{sessions,views,cache/data} \
+    && mkdir -p storage/logs \
+    && mkdir -p storage/app/{private,public} \
+    && mkdir -p bootstrap/cache \
+    && mkdir -p public/uploads/{logos,visuals/originals}
+
+# Run post-autoload scripts (package:discover) and optimize autoloader
+RUN composer dump-autoload --optimize --no-dev
 
 # Copy built frontend assets from Stage 1
 COPY --from=frontend-builder /build/public/build ./public/build
 
-# Create required Laravel directories
-RUN mkdir -p storage/framework/{sessions,views,cache/data} \
-    && mkdir -p storage/logs \
-    && mkdir -p storage/app/public \
-    && mkdir -p bootstrap/cache
+# Set permissions for writable directories
+RUN chown -R www-data:www-data storage bootstrap/cache public/uploads \
+    && chmod -R 775 storage bootstrap/cache public/uploads
 
-# Set permissions
-RUN chown -R www-data:www-data /var/www/html \
-    && chmod -R 775 storage bootstrap/cache
-
-# Copy entrypoint script
+# Copy entrypoint script (normalize CRLF -> LF just in case)
 COPY docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
-RUN chmod +x /usr/local/bin/docker-entrypoint.sh
+RUN sed -i 's/\r$//' /usr/local/bin/docker-entrypoint.sh \
+    && chmod +x /usr/local/bin/docker-entrypoint.sh
 
-# Health check
-HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \
-    CMD curl -f http://localhost/login || exit 1
+# Health check (uses Laravel 12 built-in /up endpoint)
+HEALTHCHECK --interval=30s --timeout=5s --start-period=45s --retries=3 \
+    CMD curl -fsS http://127.0.0.1/up || exit 1
 
 EXPOSE 80
 

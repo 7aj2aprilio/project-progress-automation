@@ -34,6 +34,10 @@ Route::middleware('auth')->group(function () {
         Route::get('/weekly-reports/{weeklyReport}/edit', [App\Http\Controllers\WeeklyReportController::class, 'edit'])->name('weekly-reports.edit');
         Route::put('/weekly-reports/{weeklyReport}', [App\Http\Controllers\WeeklyReportController::class, 'update'])->name('weekly-reports.update');
         Route::post('/weekly-reports/{weeklyReport}/visuals', [App\Http\Controllers\WeeklyReportController::class, 'storeVisuals'])->name('weekly-reports.visuals.store');
+        Route::patch('/weekly-visuals/{weeklyVisual}/title', [App\Http\Controllers\WeeklyReportController::class, 'updateVisualTitle'])->name('weekly-visuals.update-title');
+        Route::delete('/weekly-visuals/{weeklyVisual}', [App\Http\Controllers\WeeklyReportController::class, 'destroyVisual'])->name('weekly-visuals.destroy');
+        Route::post('/weekly-visuals/{weeklyVisual}/crop', [App\Http\Controllers\WeeklyReportController::class, 'cropVisual'])->name('weekly-visuals.crop');
+        Route::post('/weekly-reports/{weeklyReport}/visuals/reorder', [App\Http\Controllers\WeeklyReportController::class, 'reorderVisuals'])->name('weekly-reports.visuals.reorder');
         Route::post('/weekly-reports/{weeklyReport}/cover-layout', [App\Http\Controllers\WeeklyReportController::class, 'saveCoverLayout'])->name('weekly-reports.cover-layout.save');
         Route::delete('/weekly-reports/{weeklyReport}', [App\Http\Controllers\WeeklyReportController::class, 'destroy'])->name('weekly-reports.destroy');
 
@@ -74,6 +78,7 @@ Route::middleware('auth')->group(function () {
     // Weekly Reports - view and download PDF (all roles)
     Route::get('/weekly-reports/{weeklyReport}', [App\Http\Controllers\WeeklyReportController::class, 'show'])->name('weekly-reports.show');
     Route::get('/weekly-reports/{weeklyReport}/download-pdf', [App\Http\Controllers\WeeklyReportController::class, 'downloadPdf'])->name('weekly-reports.download-pdf');
+    Route::get('/weekly-reports/{weeklyReport}/download-visual-pdf', [App\Http\Controllers\WeeklyReportController::class, 'downloadVisualPdf'])->name('weekly-reports.download-visual-pdf');
         
     // Gantt Schedule Toggle & Export
     Route::post('/projects/{project}/toggle-gantt', [App\Http\Controllers\ProjectController::class, 'toggleGantt'])->name('projects.toggle-gantt');

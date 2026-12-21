@@ -196,15 +196,15 @@ class WeeklyReportController extends Controller
             $weeklyReport->update(['logo_left_path' => null]);
         }
 
+        $cropper = app(\App\Services\VisualImageCropper::class);
+
         // Update existing visuals
         if ($request->has('existing_visual_ids')) {
             foreach ($request->input('existing_visual_ids') as $id) {
                 $visual = \App\Models\WeeklyVisual::find($id);
                 if ($visual && $visual->weekly_report_id == $weeklyReport->id) {
                     if ($request->has("delete_visuals.{$id}")) {
-                        if ($visual->image_path && file_exists(public_path($visual->image_path))) {
-                            unlink(public_path($visual->image_path));
-                        }
+                        $cropper->deleteFiles($visual);
                         $visual->delete();
                         continue;
                     }
@@ -218,14 +218,8 @@ class WeeklyReportController extends Controller
                         $request->validate([
                             "existing_visual_images.{$id}" => 'image|mimes:jpeg,png,jpg,gif|max:5120',
                         ]);
-                        $file = $request->file("existing_visual_images.{$id}");
-                        $filename = time() . '_' . $weeklyReport->id . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
-                        $file->move(public_path('uploads/visuals'), $filename);
-                        
-                        if ($visual->image_path && file_exists(public_path($visual->image_path))) {
-                            unlink(public_path($visual->image_path));
-                        }
-                        $updateData['image_path'] = 'uploads/visuals/' . $filename;
+                        $cropper->deleteFiles($visual);
+                        $updateData += $cropper->store($request->file("existing_visual_images.{$id}"), $weeklyReport->id);
                     }
 
                     if (!empty($updateData)) {
@@ -234,6 +228,9 @@ class WeeklyReportController extends Controller
                 }
             }
         }
+
+        // New photos go to the end of the current order
+        $nextPosition = (int) $weeklyReport->visuals()->max('position') + 1;
 
         // Add new visuals
         if ($request->hasFile('new_visual_images')) {
@@ -245,25 +242,110 @@ class WeeklyReportController extends Controller
                     "new_visual_images.{$index}" => 'image|mimes:jpeg,png,jpg,gif|max:5120',
                 ]);
                 
-                $filename = time() . '_' . $weeklyReport->id . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
-                $file->move(public_path('uploads/visuals'), $filename);
-                
-                $weeklyReport->visuals()->create([
+                $weeklyReport->visuals()->create($cropper->store($file, $weeklyReport->id) + [
                     'title' => $newTitles[$index] ?? '',
-                    'image_path' => 'uploads/visuals/' . $filename,
-                    'position' => 0,
+                    'position' => $nextPosition++,
+                ]);
+            }
+        }
+
+        // Bulk upload: many photos at once, captions filled in later
+        if ($request->hasFile('bulk_visual_images')) {
+            $request->validate([
+                'bulk_visual_images.*' => 'image|mimes:jpeg,png,jpg,gif|max:5120',
+            ]);
+
+            // Crop boxes set in the browser, same order as the files ('' = auto center crop)
+            $crops = $request->input('bulk_visual_crops', []);
+
+            foreach ($request->file('bulk_visual_images') as $i => $file) {
+                $crop = json_decode($crops[$i] ?? '', true);
+
+                $weeklyReport->visuals()->create($cropper->store($file, $weeklyReport->id, is_array($crop) ? $crop : null) + [
+                    'title' => '',
+                    'position' => $nextPosition++,
                 ]);
             }
         }
 
         // Re-order positions to ensure they are sequential
-        $currentVisuals = $weeklyReport->visuals()->orderBy('id')->get();
+        $currentVisuals = $weeklyReport->visuals()->orderBy('position')->orderBy('id')->get();
         foreach ($currentVisuals as $i => $visual) {
             $visual->update(['position' => $i + 1]);
         }
 
         return redirect()->route('weekly-reports.show', ['weeklyReport' => $weeklyReport->id, 'tab' => 'visual'])
             ->with('success', 'Laporan visual berhasil disimpan.');
+    }
+
+    // Autosave a photo caption from the Visual tab (AJAX)
+    public function updateVisualTitle(Request $request, \App\Models\WeeklyVisual $weeklyVisual)
+    {
+        $data = $request->validate([
+            'title' => 'nullable|string|max:255',
+        ]);
+
+        $weeklyVisual->update(['title' => $data['title'] ?? '']);
+
+        return response()->json(['success' => true]);
+    }
+
+    // Instant delete from the Visual tab (AJAX), no need to re-submit the form
+    public function destroyVisual(\App\Models\WeeklyVisual $weeklyVisual)
+    {
+        $weeklyReport = $weeklyVisual->report;
+
+        app(\App\Services\VisualImageCropper::class)->deleteFiles($weeklyVisual);
+        $weeklyVisual->delete();
+
+        // Keep positions sequential
+        foreach ($weeklyReport->visuals()->orderBy('position')->orderBy('id')->get() as $i => $visual) {
+            $visual->update(['position' => $i + 1]);
+        }
+
+        return response()->json(['success' => true, 'message' => 'Foto berhasil dihapus.']);
+    }
+
+    // Save the crop / zoom / rotate set in the photo editor (AJAX)
+    public function cropVisual(Request $request, \App\Models\WeeklyVisual $weeklyVisual)
+    {
+        $crop = $request->validate([
+            'x' => 'required|numeric',
+            'y' => 'required|numeric',
+            'width' => 'required|numeric|min:1',
+            'height' => 'required|numeric|min:1',
+            'rotate' => 'nullable|numeric',
+        ]);
+
+        app(\App\Services\VisualImageCropper::class)->recrop($weeklyVisual, $crop);
+
+        return response()->json([
+            'success' => true,
+            'image_url' => asset($weeklyVisual->image_path),
+        ]);
+    }
+
+    // Save a new photo order after drag & drop (AJAX)
+    public function reorderVisuals(Request $request, WeeklyReport $weeklyReport)
+    {
+        $ids = $request->validate([
+            'ids' => 'required|array',
+            'ids.*' => 'integer',
+        ])['ids'];
+
+        $visuals = $weeklyReport->visuals()->get()->keyBy('id');
+        $position = 1;
+        foreach ($ids as $id) {
+            if ($visual = $visuals->pull($id)) {
+                $visual->update(['position' => $position++]);
+            }
+        }
+        // Anything not in the list (e.g. added in another tab) keeps its relative order at the end
+        foreach ($visuals->sortBy('position') as $visual) {
+            $visual->update(['position' => $position++]);
+        }
+
+        return response()->json(['success' => true]);
     }
 
     public function saveCoverLayout(Request $request, WeeklyReport $weeklyReport)
@@ -450,6 +532,16 @@ class WeeklyReportController extends Controller
         $pdf->setPaper('A4', 'portrait');
         
         return $pdf->download('Laporan_Mingguan_Ke_' . $weeklyReport->week_number . '_' . $project->name . '.pdf');
+    }
+
+    public function downloadVisualPdf(WeeklyReport $weeklyReport)
+    {
+        $project = $weeklyReport->project;
+
+        $pdf = Pdf::loadView('reports.visual_pdf', compact('weeklyReport', 'project'));
+        $pdf->setPaper('A4', 'portrait');
+
+        return $pdf->download('Visual_Report_Minggu_Ke_' . $weeklyReport->week_number . '_' . $project->name . '.pdf');
     }
 
     public function exportGanttPdf(Request $request, Project $project)

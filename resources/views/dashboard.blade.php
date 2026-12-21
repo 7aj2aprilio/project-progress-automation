@@ -70,7 +70,22 @@
             </div>
 
             {{-- Project Table --}}
-            <div class="flex justify-end mb-4">
+            <div x-data="{
+                search: '',
+                names: @js($projects->pluck('name')->map(fn ($n) => mb_strtolower($n))->values()),
+                matches(name) {
+                    return name.includes(this.search.trim().toLowerCase());
+                },
+                get visibleCount() {
+                    return this.names.filter(n => this.matches(n)).length;
+                }
+            }">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                <div class="relative w-full sm:w-72">
+                    <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z"/></svg>
+                    <input type="search" x-model="search" placeholder="Search project name..."
+                           class="border-slate-300 rounded-lg text-sm focus:ring-primary-500 focus:border-primary-500 w-full shadow-sm py-2 pl-9 pr-3">
+                </div>
                 @if(auth()->user()->canEdit())
                     <form action="{{ route('projects.store') }}" method="POST" class="flex items-center gap-2">
                         @csrf
@@ -112,7 +127,9 @@
                                 </thead>
                                 <tbody class="bg-white divide-y divide-slate-100">
                                     @foreach($projects as $project)
-                                        <tr class="hover:bg-slate-50 transition-colors">
+                                        <tr class="hover:bg-slate-50 transition-colors"
+                                            data-name="{{ mb_strtolower($project->name) }}"
+                                            x-show="matches($el.dataset.name)">
                                             <td class="px-6 py-4 whitespace-normal min-w-[300px]">
                                                 <a href="{{ route('projects.show', $project) }}" class="text-primary-700 hover:text-primary-500 font-semibold leading-tight block">
                                                     {{ $project->name }}
@@ -176,11 +193,17 @@
                                             </td>
                                         </tr>
                                     @endforeach
+                                    <tr x-show="visibleCount === 0" style="display: none;">
+                                        <td colspan="8" class="px-6 py-10 text-center text-sm text-slate-500">
+                                            No projects match "<span x-text="search"></span>".
+                                        </td>
+                                    </tr>
                                 </tbody>
                             </table>
                         </div>
                     @endif
                 </div>
+            </div>
             </div>
         </div>
     </div>

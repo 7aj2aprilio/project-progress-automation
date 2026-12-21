@@ -9,6 +9,8 @@
 
 # Storage data (mounted as volumes)
 /storage/*.key
+/storage/app/private/*
+!/storage/app/private/.gitignore
 /storage/app/public/*
 !/storage/app/public/.gitignore
 /storage/debugbar
@@ -22,6 +24,7 @@
 !/storage/framework/views/.gitignore
 /storage/logs/*
 !/storage/logs/.gitignore
+/bootstrap/cache/*.php
 
 # Environment files
 .env
@@ -50,13 +53,16 @@ Homestead.yaml
 npm-debug.log
 yarn-error.log
 
-# Documentation & non-code files
+# Documentation & loose root non-code files
 *.md
 !README.md
 *.xlsx
 *.xls
-*.png
-*.webp
+/*.pdf
+/*.png
+/*.webp
+/before.json
+/after.json
 
 # Docker files (don't need themselves inside the image)
 docker-compose.yml
